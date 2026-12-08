@@ -1,0 +1,2 @@
+[test] daily                                    MAE=42.117  WAPE=78.56  Bias=0.469  WAPE_28g=54.21  folds=[37.065, 46.196, 43.09]  (263.8s)
+[test] total                                    MAE=44.065  WAPE=82.32  Bias=0.725  WAPE_28g=39.19  folds=[39.532, 48.547, 44.115]  (69.8s)

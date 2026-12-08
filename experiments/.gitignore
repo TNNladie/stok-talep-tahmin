@@ -1,0 +1,6 @@
+# Deney önbellekleri ve ara tahminler (yeniden üretilebilir; depoya konmaz)
+__pycache__/
+cache/
+preds/
+*.pkl
+*.parquet

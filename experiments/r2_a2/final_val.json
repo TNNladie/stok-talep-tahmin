@@ -1,0 +1,1 @@
+{"MAE": 37.279, "RMSE": 121.36, "MAPE": 201.559, "WAPE": 86.196, "Bias": 0.539, "WAPE_28g": 48.337, "name": "SECILEN base(eski)+0.5*bulk182 5 tohum", "split": "val", "fold_MAE": [31.933, 40.74, 39.163], "sec": 261.8}

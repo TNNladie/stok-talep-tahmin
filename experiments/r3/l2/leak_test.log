@@ -1,0 +1,9 @@
+kesim 2010-11-12 | df_sonrasi_bozuk       max|fark| total=0 base=0 bulk=0
+kesim 2010-11-12 | lines_sonrasi_bozuk    max|fark| total=0 base=0 bulk=0
+kesim 2010-11-12 | ikisi_bozuk            max|fark| total=0 base=0 bulk=0
+kesim 2010-11-12 | KONTROL_oncesi_bozuk   max|fark| total=565 base=565 bulk=0
+kesim 2011-08-19 | df_sonrasi_bozuk       max|fark| total=0 base=0 bulk=0
+kesim 2011-08-19 | lines_sonrasi_bozuk    max|fark| total=0 base=0 bulk=0
+kesim 2011-08-19 | ikisi_bozuk            max|fark| total=0 base=0 bulk=0
+kesim 2011-08-19 | KONTROL_oncesi_bozuk   max|fark| total=163 base=163 bulk=0
+SONUC: GECTI (kesim sonrasi bozma -> fark 0; kesim oncesi bozma -> fark > 0)

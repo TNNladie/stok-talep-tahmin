@@ -1,0 +1,43 @@
+[dev] L1_secilen                   MAE=56.71 WAPE=97.4 Bias=0.928 WAPE_28g=42.9 WEEK_STORE_WAPE=21.9 (0.6s)
+    q4     MAE=68.27 Bias=0.815 WAPE_28g=45.0 WEEK_STORE_WAPE=22.5
+    summer MAE=45.14 Bias=1.041 WAPE_28g=40.8 WEEK_STORE_WAPE=21.4
+    fold_MAE=[63.746, 78.91, 62.151, 40.536, 49.232, 45.656] fold_Bias=[0.738, 0.805, 0.901, 1.185, 0.959, 0.978]
+   goal None Bias=0.928 (0.9-1.1) ✔  WAPE_28g=42.893 (<= 30.0) ✘  WEEK_STORE_WAPE=21.934 (<= 15.0) ✘  MAE=56.705 (<= 44.0) ✘
+   goal q4 Bias=0.815 (0.9-1.1) ✘  WAPE_28g=45.009 (<= 30.0) ✘  WEEK_STORE_WAPE=22.505 (<= 15.0) ✘  MAE=68.269 (<= 44.0) ✘
+   goal summer Bias=1.041 (0.9-1.1) ✔  WAPE_28g=40.777 (<= 30.0) ✘  WEEK_STORE_WAPE=21.362 (<= 15.0) ✘  MAE=45.142 (<= 44.0) ✘
+[dev] L1_itemsezon_kapali          MAE=56.71 WAPE=97.4 Bias=0.928 WAPE_28g=43.0 WEEK_STORE_WAPE=21.9 (0.4s)
+    q4     MAE=68.27 Bias=0.815 WAPE_28g=45.0 WEEK_STORE_WAPE=22.5
+    summer MAE=45.16 Bias=1.041 WAPE_28g=40.9 WEEK_STORE_WAPE=21.4
+    fold_MAE=[63.746, 78.91, 62.151, 40.473, 49.325, 45.67] fold_Bias=[0.738, 0.805, 0.901, 1.185, 0.959, 0.978]
+   goal None Bias=0.928 (0.9-1.1) ✔  WAPE_28g=42.958 (<= 30.0) ✘  WEEK_STORE_WAPE=21.934 (<= 15.0) ✘  MAE=56.712 (<= 44.0) ✘
+   goal q4 Bias=0.815 (0.9-1.1) ✘  WAPE_28g=45.009 (<= 30.0) ✘  WEEK_STORE_WAPE=22.505 (<= 15.0) ✘  MAE=68.269 (<= 44.0) ✘
+   goal summer Bias=1.041 (0.9-1.1) ✔  WAPE_28g=40.908 (<= 30.0) ✘  WEEK_STORE_WAPE=21.362 (<= 15.0) ✘  MAE=45.156 (<= 44.0) ✘
+[dev] L1_gamma0_sezonsuz           MAE=56.77 WAPE=97.7 Bias=0.930 WAPE_28g=43.3 WEEK_STORE_WAPE=22.3 (0.5s)
+    q4     MAE=68.27 Bias=0.815 WAPE_28g=45.0 WEEK_STORE_WAPE=22.5
+    summer MAE=45.27 Bias=1.046 WAPE_28g=41.5 WEEK_STORE_WAPE=22.1
+    fold_MAE=[63.746, 78.91, 62.151, 41.337, 48.769, 45.707] fold_Bias=[0.738, 0.805, 0.901, 1.223, 0.938, 0.977]
+   goal None Bias=0.93 (0.9-1.1) ✔  WAPE_28g=43.272 (<= 30.0) ✘  WEEK_STORE_WAPE=22.301 (<= 15.0) ✘  MAE=56.77 (<= 44.0) ✘
+   goal q4 Bias=0.815 (0.9-1.1) ✘  WAPE_28g=45.009 (<= 30.0) ✘  WEEK_STORE_WAPE=22.505 (<= 15.0) ✘  MAE=68.269 (<= 44.0) ✘
+   goal summer Bias=1.046 (0.9-1.1) ✔  WAPE_28g=41.536 (<= 30.0) ✘  WEEK_STORE_WAPE=22.097 (<= 15.0) ✘  MAE=45.271 (<= 44.0) ✘
+[dev] L1_bm1.2                     MAE=57.97 WAPE=99.8 Bias=0.970 WAPE_28g=44.3 WEEK_STORE_WAPE=21.8 (0.6s)
+    q4     MAE=69.50 Bias=0.846 WAPE_28g=45.3 WEEK_STORE_WAPE=20.9
+    summer MAE=46.45 Bias=1.093 WAPE_28g=43.3 WEEK_STORE_WAPE=22.8
+    fold_MAE=[64.838, 80.246, 63.413, 41.919, 50.584, 46.85] fold_Bias=[0.769, 0.833, 0.937, 1.247, 1.007, 1.025]
+   goal None Bias=0.97 (0.9-1.1) ✔  WAPE_28g=44.283 (<= 30.0) ✘  WEEK_STORE_WAPE=21.818 (<= 15.0) ✘  MAE=57.975 (<= 44.0) ✘
+   goal q4 Bias=0.846 (0.9-1.1) ✘  WAPE_28g=45.286 (<= 30.0) ✘  WEEK_STORE_WAPE=20.875 (<= 15.0) ✘  MAE=69.499 (<= 44.0) ✘
+   goal summer Bias=1.093 (0.9-1.1) ✔  WAPE_28g=43.28 (<= 30.0) ✘  WEEK_STORE_WAPE=22.762 (<= 15.0) ✘  MAE=46.451 (<= 44.0) ✘
+[dev] L1_win56                     MAE=56.66 WAPE=97.9 Bias=0.934 WAPE_28g=44.0 WEEK_STORE_WAPE=23.0 (0.5s)
+    q4     MAE=67.57 Bias=0.795 WAPE_28g=44.9 WEEK_STORE_WAPE=22.6
+    summer MAE=45.76 Bias=1.073 WAPE_28g=43.1 WEEK_STORE_WAPE=23.5
+    fold_MAE=[63.945, 77.266, 61.5, 43.149, 49.378, 44.751] fold_Bias=[0.747, 0.763, 0.876, 1.307, 0.973, 0.938]
+   goal None Bias=0.934 (0.9-1.1) ✔  WAPE_28g=43.957 (<= 30.0) ✘  WEEK_STORE_WAPE=23.049 (<= 15.0) ✘  MAE=56.665 (<= 44.0) ✘
+   goal q4 Bias=0.795 (0.9-1.1) ✘  WAPE_28g=44.85 (<= 30.0) ✘  WEEK_STORE_WAPE=22.625 (<= 15.0) ✘  MAE=67.57 (<= 44.0) ✘
+   goal summer Bias=1.073 (0.9-1.1) ✔  WAPE_28g=43.064 (<= 30.0) ✘  WEEK_STORE_WAPE=23.473 (<= 15.0) ✘  MAE=45.759 (<= 44.0) ✘
+[dev] L1_thr200_bmix1              MAE=57.80 WAPE=99.6 Bias=0.932 WAPE_28g=44.0 WEEK_STORE_WAPE=22.7 (0.4s)
+    q4     MAE=69.22 Bias=0.798 WAPE_28g=45.8 WEEK_STORE_WAPE=23.7
+    summer MAE=46.38 Bias=1.066 WAPE_28g=42.2 WEEK_STORE_WAPE=21.7
+    fold_MAE=[65.42, 79.488, 62.749, 42.446, 49.787, 46.92] fold_Bias=[0.721, 0.807, 0.866, 1.247, 0.945, 1.005]
+   goal None Bias=0.932 (0.9-1.1) ✔  WAPE_28g=44.003 (<= 30.0) ✘  WEEK_STORE_WAPE=22.668 (<= 15.0) ✘  MAE=57.802 (<= 44.0) ✘
+   goal q4 Bias=0.798 (0.9-1.1) ✘  WAPE_28g=45.799 (<= 30.0) ✘  WEEK_STORE_WAPE=23.664 (<= 15.0) ✘  MAE=69.219 (<= 44.0) ✘
+   goal summer Bias=1.066 (0.9-1.1) ✔  WAPE_28g=42.207 (<= 30.0) ✘  WEEK_STORE_WAPE=21.673 (<= 15.0) ✘  MAE=46.384 (<= 44.0) ✘
+LEAK TEST max abs diff 0.0

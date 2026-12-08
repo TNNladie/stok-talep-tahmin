@@ -10,7 +10,79 @@ forecast:
   horizon: 28                     # gün
   n_folds: 3                      # genişleyen pencere kat sayısı
   lags: [28, 35, 42, 56]
-  rolling_windows: [7, 28]
+  rolling_windows: [7, 28, 91]
+  target_clip_quantile: 0.99      # eğitim hedefi ürün bazında %99'da kırpılır (toptan sipariş sıçramaları); null = kapalı
+
+# Eğitimde son günlere daha çok ağırlık: w = 0.5 ** (yaş_gün / half_life). Doğrulamada seçildi.
+sample_weight:
+  half_life_days: 180
+  models: [lightgbm]              # ensemble içindeki LightGBM'ler de bunu kullanır
+
+# Final model: 5 tohumlu LightGBM ortalaması ile son 28 açık günün medyanının harmanı.
+# median_weight doğrulama katlarında "bir katı dışarıda bırak" (LOFO) ölçütüyle seçildi.
+ensemble:
+  seeds: [42, 1, 2, 3, 4]
+  median_window: 28
+  median_weight: 0.4
+
+# 28 günlük TOPLAM talep çıktısı (ensemble_total): stok politikası için. Günlük ensemble MAE'de en iyidir ama toplamı
+# düşük tahmin eder (Bias ~0.4); T̂ = k · ortalama(kaynaklar) ürün başına ufuk toplamıdır ve final günlük profile
+# gün = final · (T̂/Σfinal)^beta ile dağıtılır. k, beta ve kaynak seçimi doğrulama katlarında seçildi (experiments/r2_a4).
+total:
+  k: 0.95
+  beta: 0.8
+  sources: [poisson, ma28, total_model]
+  ma_window: 28
+  poisson:                        # Poisson hedefli (kırpmasız) LightGBM; günlük tahminlerin ufuk toplamı alınır
+    seeds: [42]
+    half_life_days: 180
+  total_model:                    # doğrudan toplam modeli: ürün × haftalık kesim, hedef = T / baz oranı
+    seeds: [0]
+    half_life_days: 180
+    clip_ratio: 4.0
+    max_cuts: 200
+    min_history_days: 91
+    params: {objective: tweedie, tweedie_variance_power: 1.3, num_leaves: 6, learning_rate: 0.03, n_estimators: 250,
+             min_child_samples: 40, subsample: 0.8, subsample_freq: 1, colsample_bytree: 0.8, reg_lambda: 5.0,
+             verbose: -1, n_jobs: 1}
+
+# Stok çıktısı (stock): baz talep (kalem < bulk_threshold) + lam × beklenen toptan (kalem >= bulk_threshold).
+# Tur 3 — 6 dev katında (Q4 2010 + yaz 2011) seçildi (experiments/r3). Kesin tanım: src/models/stock.py.
+# lam=1.25: Q4 2010 katlarında Bias'ı >= 0.90 yapan en küçük değere yakın seçildi; Q4 2011 için aşırı tahmin riski taşır.
+stock:
+  bulk_threshold: 200             # adet; bu ve üstü kalemler "toptan" (sabit eşik)
+  lam: 1.25                       # toplam = baz + lam × toptan
+  half_life_days: 90              # baz LightGBM zaman ağırlığı yarı ömrü
+  seeds: [42, 1, 2]
+  n_jobs: 1
+  ma_beta: 0.5                    # baz = (1-beta) × LightGBM + beta × son ma_window açık gün baz ortalaması
+  ma_window: 28
+  bulk_window: 60                 # toptan: son 60 AÇIK günün toptan hacmi / 60
+  bulk_shrink: 0.3                # toptan ürün ortalamasının mağaza ortalamasına büzülme ağırlığı
+  lightgbm:                       # models.lightgbm üzerine geçersiz kılmalar (düzenlileştirilmiş, Poisson hedefli)
+    num_leaves: 15
+    min_child_samples: 100
+    n_estimators: 600
+    learning_rate: 0.03
+    colsample_bytree: 0.5
+    reg_lambda: 10.0
+  # Noel/yılbaşı takvim düzeltmesi (src/models/stock.py::holiday_factors). Son 28 (baz) / 60 (toptan) açık gün düzeyi Noel öncesi
+  # yüksek haftaları taşır; pencerede açık gün başı satış düşer. f(d) = geçen yılın aynı ay-gün civarının (±half_width gün)
+  # açık gün ortalaması / geçen yılın kesim öncesi son N açık gün ortalaması; yalnızca kesim öncesi veriden, yıllar ortalanır,
+  # [lo, hi]'ye kırpılır, veri yoksa 1. Pencere dışı günlerde f = 1.
+  # SINAMA (experiments/r3/holiday/holdout.py): kesim 2010-12-09, faktör yalnızca 2009-12 verisinden; stock Σ 71.385 (Bias 2,11)
+  # -> 36.447 (Bias 1,08), gerçek 33.821; WAPE_28g 115 -> 42,7; WEEK_STORE_WAPE 111 -> 33,0. half_width 1-7 ve lo 0,1-0,3 için
+  # sonuç benzer (Bias 1,07-1,21). Tek pencere, tek öğrenme yılı: genelleme kanıtı sınırlı.
+  holiday:
+    enabled: true
+    start: "12-01"                # pencere (ay-gün); yıl aşabilir
+    end: "01-15"
+    half_width: 3                 # geçen yıl profili: aynı ay-günün ±3 günündeki açık günler
+    max_years: 3                  # en fazla kaç geçmiş yıl ortalanır
+    min_ref_open: 7               # geçen yılın referans düzeyi için en az açık gün (yoksa o yıl atlanır)
+    shrink: 1.0                   # 1 = tam düzeltme; 0 = düzeltme yok
+    lo: 0.2
+    hi: 1.5
 
 models:
   random_forest:

@@ -1,0 +1,2 @@
+[test] MA-28                                    MAE=53.821  WAPE=100.57  Bias=0.925  WAPE_28g=43.17  folds=[49.004, 56.764, 55.694]  (0.2s)
+[test] mevcut final                             MAE=42.117  WAPE=78.56  Bias=0.469  WAPE_28g=54.21  folds=[37.065, 46.196, 43.09]  (1060.0s)

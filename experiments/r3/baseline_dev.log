@@ -1,0 +1,25 @@
+[dev] ma28                         MAE=59.90 WAPE=102.2 Bias=0.939 WAPE_28g=43.2 WEEK_STORE_WAPE=21.3 (0.3s)
+    q4     MAE=74.10 Bias=0.900 WAPE_28g=43.1 WEEK_STORE_WAPE=20.1
+    summer MAE=45.71 Bias=0.978 WAPE_28g=43.2 WEEK_STORE_WAPE=22.5
+    fold_MAE=[68.42, 80.106, 73.762, 42.767, 46.067, 48.281] fold_Bias=[0.773, 0.832, 1.094, 1.182, 0.788, 0.965]
+   GOAL: Bias=0.939 (0.9-1.1) ✔  WAPE_28g=43.194 (<= 30.0) ✘  WEEK_STORE_WAPE=21.327 (<= 15.0) ✘  MAE=59.901 (<= 44.0) ✘
+[dev] ly                           MAE=70.62 WAPE=125.5 Bias=1.063 WAPE_28g=52.8 WEEK_STORE_WAPE=34.0 (0.3s)
+    q4     MAE=77.35 Bias=0.908 WAPE_28g=44.3 WEEK_STORE_WAPE=21.6
+    summer MAE=63.88 Bias=1.219 WAPE_28g=61.2 WEEK_STORE_WAPE=46.5
+    fold_MAE=[68.42, 80.106, 83.536, 58.761, 65.231, 67.654] fold_Bias=[0.773, 0.832, 1.118, 1.39, 1.112, 1.154]
+   GOAL: Bias=1.063 (0.9-1.1) ✔  WAPE_28g=52.756 (<= 30.0) ✘  WEEK_STORE_WAPE=34.033 (<= 15.0) ✘  MAE=70.618 (<= 44.0) ✘
+[dev] ensemble                     MAE=49.15 WAPE=82.9 Bias=0.409 WAPE_28g=59.8 WEEK_STORE_WAPE=59.1 (193.5s)
+    q4     MAE=62.04 Bias=0.406 WAPE_28g=60.5 WEEK_STORE_WAPE=59.4
+    summer MAE=36.26 Bias=0.413 WAPE_28g=59.1 WEEK_STORE_WAPE=58.7
+    fold_MAE=[62.515, 67.945, 55.672, 30.75, 39.804, 38.216] fold_Bias=[0.229, 0.433, 0.556, 0.499, 0.377, 0.363]
+   GOAL: Bias=0.409 (0.9-1.1) ✘  WAPE_28g=59.837 (<= 30.0) ✘  WEEK_STORE_WAPE=59.064 (<= 15.0) ✘  MAE=49.15 (<= 44.0) ✘
+[dev] ensemble_total               MAE=52.18 WAPE=88.3 Bias=0.678 WAPE_28g=41.0 WEEK_STORE_WAPE=33.6 (199.7s)
+    q4     MAE=65.57 Bias=0.662 WAPE_28g=43.9 WEEK_STORE_WAPE=35.2
+    summer MAE=38.78 Bias=0.695 WAPE_28g=38.0 WEEK_STORE_WAPE=31.9
+    fold_MAE=[59.907, 73.909, 62.899, 34.245, 41.799, 40.309] fold_Bias=[0.448, 0.675, 0.863, 0.816, 0.618, 0.651]
+   GOAL: Bias=0.678 (0.9-1.1) ✘  WAPE_28g=40.962 (<= 30.0) ✘  WEEK_STORE_WAPE=33.56 (<= 15.0) ✘  MAE=52.178 (<= 44.0) ✘
+             name split     MAE     WAPE   Bias  Bias_pooled  WAPE_28g  WEEK_STORE_WAPE  q4_MAE  q4_Bias  q4_WAPE_28g  q4_WEEK_STORE_WAPE  summer_MAE  summer_Bias  summer_WAPE_28g  summer_WEEK_STORE_WAPE    sec
+0            ma28   dev  59.901  102.232  0.939        0.921    43.194           21.327  74.096    0.900       43.144              20.142      45.705        0.978           43.244                  22.512    0.3
+1              ly   dev  70.618  125.522  1.063        1.015    52.756           34.033  77.354    0.908       44.319              21.613      63.882        1.219           61.194                  46.453    0.3
+2        ensemble   dev  49.150   82.941  0.409        0.407    59.837           59.064  62.044    0.406       60.549              59.418      36.257        0.413           59.124                  58.710  193.5
+3  ensemble_total   dev  52.178   88.274  0.678        0.671    40.962           33.560  65.572    0.662       43.932              35.186      38.784        0.695           37.991                  31.935  199.7

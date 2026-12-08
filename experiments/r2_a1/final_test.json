@@ -1,0 +1,1 @@
+{"MAE": 41.664, "RMSE": 147.182, "MAPE": 173.723, "WAPE": 77.757, "Bias": 0.474, "WAPE_28g": 53.478, "name": "SECILEN B4 clip=None 3 tohum blend", "split": "test", "fold_MAE": [36.899, 45.863, 42.23], "sec": 283.3}
