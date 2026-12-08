@@ -41,3 +41,16 @@ def wape_total(df: pd.DataFrame, y: str = "y", pred: str = "pred", item: str = "
     tot = df.groupby(item)[[y, pred]].sum()
     s = tot[y].sum()
     return float((tot[y] - tot[pred]).abs().sum() / s * 100) if s > 0 else float("nan")
+
+
+def wape_week_store(df: pd.DataFrame, y: str = "y", pred: str = "pred", date: str = "date", block_days: int = 7) -> float:
+    """Mağaza toplamı haftalık WAPE'si (WEEK_STORE_WAPE): tüm ürünlerin toplamı, penceredeki ilk günden başlayan
+    7 günlük bloklar (28 günde 4 blok) için Σ|y−p| / Σy × 100.
+
+    df tek bir katın (kesim+1'den başlayan tek ufuk penceresi) günlük satırlarını içermelidir; katlı tablolarda kat
+    bazında çağırıp ortalayın. Tek haftanın mağaza toplamı gürültülüdür (EDA: gürültü tabanı ~%22-29); bu ölçüt
+    "tahmin gerçek seviyeye yaklaştı mı" sorusuna yanlılıktan bağımsız ikinci bir bakıştır."""
+    blk = (df[date] - df[date].min()).dt.days // block_days
+    wk = df.groupby(blk)[[y, pred]].sum()
+    s = wk[y].sum()
+    return float((wk[y] - wk[pred]).abs().sum() / s * 100) if s > 0 else float("nan")

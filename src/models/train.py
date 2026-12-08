@@ -9,7 +9,11 @@ sapması (sigma_e), backtest test katlarındaki tahmin hatalarından hesaplanır
     python -m src.models.train --model lightgbm
 Çıktı: models/<model>.pkl  +  models/<model>_meta.json
 ensemble için ayrıca 28 günlük toplam modeli (src/models/total.py) eğitilir: models/total.pkl.
-results/forecast_next_28d.csv: `pred` = günlük (ensemble), `pred_total` = toplam çıktının günlere dağıtılmış hâli.
+results/forecast_next_28d.csv: üç çıktı —
+  `pred`       günlük (ensemble): günlük grafik ve günlük MAE için; toplamı düşük tahmin eder,
+  `pred_total` önceki toplam çıktı (ensemble_total; karşılaştırma için),
+  `pred_stock` Tur 3 stok çıktısı (baz + λ × toptan, src/models/stock.py): stok önerisi bunu kullanır.
+`pred_stock` kalem tablosu (data/processed/lines.parquet) varsa üretilir.
 """
 import argparse
 import json
@@ -23,7 +27,8 @@ from src.config import ROOT, load_config
 from src.data.clean import ensure_is_open
 from src.evaluation.backtest import clip_target, ensemble_predict, model_weights, train_matrix
 from src.features.build import add_features, feature_columns, make_future_frame
-from src.models.ml import FINAL_MODEL, TOTAL_MODEL, SeedBag, make_model
+from src.models.ml import FINAL_MODEL, STOCK_MODEL, TOTAL_MODEL, SeedBag, make_model
+from src.models.stock import predict_stock
 from src.models.total import TotalModel, fit_total_model, predict_total
 
 MODEL_DIR = ROOT / "models"
@@ -57,8 +62,10 @@ def fit_total_final(df: pd.DataFrame, cfg: dict) -> TotalModel:
     return fit_total_model(df, df["date"].max(), cfg)
 
 
-def predict_future(m, df: pd.DataFrame, cfg: dict, cols: list[str], total_model: TotalModel | None = None) -> pd.DataFrame:
-    """Gelecek `horizon` gün tahmini. total_model verilirse `pred_total` sütunu da eklenir."""
+def predict_future(m, df: pd.DataFrame, cfg: dict, cols: list[str], total_model: TotalModel | None = None,
+                   lines: pd.DataFrame | None = None) -> pd.DataFrame:
+    """Gelecek `horizon` gün tahmini. total_model verilirse `pred_total`, lines (kalem tablosu) verilirse `pred_stock`
+    sütunu da eklenir (stock modeli bu çağrıda, tüm geçmişle, kaydedilmeden eğitilir: birkaç saniye)."""
     fc = cfg["forecast"]
     df = ensure_is_open(df)
     full = make_future_frame(df, fc["horizon"])
@@ -73,6 +80,10 @@ def predict_future(m, df: pd.DataFrame, cfg: dict, cols: list[str], total_model:
     if total_model is not None:
         tot = predict_total(feat, df["date"].max(), fc["horizon"], out, cfg, model=total_model, feat=feat)
         out["pred_total"] = tot["pred"].to_numpy()
+    if lines is not None:
+        sp = predict_stock(full[["item_id", "date", "qty", "price", "is_open"]], lines, df["date"].max(), fc["horizon"], cfg)
+        out = out.merge(sp.rename(columns={"pred": "pred_stock"}), on=["item_id", "date"], how="left")
+        assert out["pred_stock"].notna().all(), "pred_stock hizalanamadı"
     return out
 
 
@@ -97,6 +108,16 @@ def load_total() -> TotalModel | None:
     return joblib.load(path) if path.exists() else None
 
 
+def load_lines(cfg: dict) -> pd.DataFrame | None:
+    """İşlenmiş kalem tablosu (python -m src.pipeline üretir); yoksa None."""
+    path = (ROOT / cfg["data"]["processed_path"]).parent / "lines.parquet"
+    if not path.exists():
+        return None
+    L = pd.read_parquet(path)
+    L["item_id"] = L["item_id"].astype(str)
+    return L
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--model", default=FINAL_MODEL)
@@ -112,6 +133,8 @@ def main() -> None:
     with_total = args.model == FINAL_MODEL
     tm = fit_total_final(df, cfg) if with_total else None
     sig_total = residual_std(bt, TOTAL_MODEL) if bt is not None and with_total else {}
+    lines = load_lines(cfg) if with_total else None
+    sig_stock = residual_std(bt, STOCK_MODEL) if bt is not None and with_total and lines is not None else {}
     meta = {
         "model": args.model, "trained_at": datetime.now().isoformat(timespec="seconds"),
         "data_source": cfg["data"]["source"], "train_start": str(df["date"].min().date()),
@@ -121,9 +144,10 @@ def main() -> None:
         "ensemble": cfg.get("ensemble") if args.model == "ensemble" else None,
         "sample_weight": cfg.get("sample_weight"), "forecast": cfg["forecast"], "residual_std": sig,
         "total": cfg.get("total") if with_total else None, "residual_std_total": sig_total,
+        "stock": cfg.get("stock") if lines is not None else None, "residual_std_stock": sig_stock,
     }
     save(m, meta, args.model, tm)
-    fut = predict_future(m, df, cfg, cols, tm)
+    fut = predict_future(m, df, cfg, cols, tm, lines)
     fut.to_csv(ROOT / "results" / f"forecast_next_{cfg['forecast']['horizon']}d.csv", index=False)
     print(f"Kaydedildi: models/{args.model}.pkl  ({len(cols)} öznitelik, {meta['n_items']} ürün, "
           f"{meta['train_start']} → {meta['train_end']})")

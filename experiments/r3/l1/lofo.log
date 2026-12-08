@@ -1,0 +1,21 @@
+full-fit best {'big_thr': 500, 'bm': 1.0, 'win': 28, 'gamma': 1.0, 'bmix': 0.5} 48.74
+LOFO:
+ hold 0 chosen {'big_thr': 500, 'bm': 1.0, 'win': 28, 'gamma': 1.0, 'bmix': 0.5} heldout loss 64.0 | fullfit-cfg heldout 64.0
+ hold 1 chosen {'big_thr': 500, 'bm': 1.0, 'win': 28, 'gamma': 1.0, 'bmix': 0.5} heldout loss 58.43 | fullfit-cfg heldout 58.43
+ hold 2 chosen {'big_thr': 500, 'bm': 1.0, 'win': 28, 'gamma': 1.0, 'bmix': 0.5} heldout loss 34.84 | fullfit-cfg heldout 34.84
+ hold 3 chosen {'big_thr': 500, 'bm': 1.4, 'win': 28, 'gamma': 0.0, 'bmix': 0.5} heldout loss 76.96 | fullfit-cfg heldout 55.69
+ hold 4 chosen {'big_thr': 500, 'bm': 1.0, 'win': 28, 'gamma': 1.0, 'bmix': 0.5} heldout loss 45.63 | fullfit-cfg heldout 45.63
+ hold 5 chosen {'big_thr': 500, 'bm': 1.2, 'win': 28, 'gamma': 1.0, 'bmix': 0.5} heldout loss 36.04 | fullfit-cfg heldout 33.85
+LOFO mean loss 52.65 full-fit in-sample 48.74
+48.74 {'big_thr': 500, 'bm': 1.0, 'win': 28, 'gamma': 1.0, 'bmix': 0.5} Bias 0.928 q4B 0.815 sB 1.041 W28 42.9 WK 21.9
+48.89 {'big_thr': 500, 'bm': 1.2, 'win': 28, 'gamma': 1.0, 'bmix': 0.5} Bias 0.97 q4B 0.846 sB 1.093 W28 44.3 WK 21.8
+49.07 {'big_thr': 500, 'bm': 1.2, 'win': 28, 'gamma': 0.5, 'bmix': 0.5} Bias 0.971 q4B 0.846 sB 1.095 W28 44.4 WK 21.8
+49.18 {'big_thr': 500, 'bm': 1.0, 'win': 28, 'gamma': 0.5, 'bmix': 0.5} Bias 0.929 q4B 0.815 sB 1.043 W28 43.0 WK 22.1
+49.34 {'big_thr': 500, 'bm': 1.0, 'win': 28, 'gamma': 1.0, 'bmix': 1.0} Bias 0.928 q4B 0.815 sB 1.041 W28 44.1 WK 21.9
+49.46 {'big_thr': 500, 'bm': 0.8, 'win': 28, 'gamma': 1.0, 'bmix': 0.5} Bias 0.885 q4B 0.783 sB 0.988 W28 41.8 WK 22.3
+49.6 {'big_thr': 500, 'bm': 1.2, 'win': 28, 'gamma': 0.0, 'bmix': 0.5} Bias 0.972 q4B 0.846 sB 1.098 W28 44.6 WK 22.1
+49.61 {'big_thr': 500, 'bm': 1.2, 'win': 28, 'gamma': 1.0, 'bmix': 1.0} Bias 0.97 q4B 0.846 sB 1.093 W28 45.7 WK 21.8
+49.65 {'big_thr': 500, 'bm': 1.0, 'win': 28, 'gamma': 0.0, 'bmix': 0.5} Bias 0.93 q4B 0.815 sB 1.046 W28 43.2 WK 22.3
+49.76 {'big_thr': 500, 'bm': 1.2, 'win': 28, 'gamma': 0.5, 'bmix': 1.0} Bias 0.971 q4B 0.846 sB 1.095 W28 45.8 WK 21.8
+49.78 {'big_thr': 500, 'bm': 1.0, 'win': 28, 'gamma': 0.5, 'bmix': 1.0} Bias 0.929 q4B 0.815 sB 1.043 W28 44.2 WK 22.1
+49.85 {'big_thr': 500, 'bm': 0.8, 'win': 28, 'gamma': 0.5, 'bmix': 0.5} Bias 0.887 q4B 0.783 sB 0.991 W28 41.9 WK 22.4

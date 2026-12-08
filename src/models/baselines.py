@@ -24,6 +24,13 @@ def open_median_level(hist, window: int = 28) -> "pd.Series":
     return h.sort_values("date").groupby("item_id")["qty"].apply(lambda s: s.tail(window).median())
 
 
+def open_mean_level(hist, window: int = 28) -> "pd.Series":
+    """Ürün başına son `window` AÇIK günün satış ortalaması (kapalı günler sayılmaz). `ma_28_open` taban modeli
+    bunu açık günlerde sabit tahmin, kapalı günlerde 0 olarak kullanır (mağaza takvimi önceden bilinir)."""
+    h = hist[hist["is_open"] == 1] if "is_open" in hist else hist
+    return h.sort_values("date").groupby("item_id")["qty"].apply(lambda s: s.tail(window).mean())
+
+
 BASELINES = {
     "persistence": persistence,
     "seasonal_naive_7": seasonal_naive,

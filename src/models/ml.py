@@ -56,3 +56,5 @@ ML_MODELS = ["random_forest", "xgboost", "lightgbm"]
 FINAL_MODEL = "ensemble"
 # "ensemble_total": ensemble günlük profili + 28 günlük toplam modeli (src/models/total.py); stok politikası çıktısı
 TOTAL_MODEL = "ensemble_total"
+# "stock": baz talep + λ × toptan ayrıştırmalı toplam çıktı (src/models/stock.py, Tur 3); stok önerisi için KULLANILAN çıktı
+STOCK_MODEL = "stock"

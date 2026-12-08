@@ -50,8 +50,13 @@ def _match_cancellations(df: pd.DataFrame, window_days: int = CANCEL_WINDOW_DAYS
     return df[keep].drop(columns="_row")
 
 
-def clean_online_retail(raw: pd.DataFrame, country: str = "United Kingdom", top_n: int = 50,
-                        cancel_window_days: int = CANCEL_WINDOW_DAYS) -> pd.DataFrame:
+def _clean_lines(raw: pd.DataFrame, country: str | None, cancel_window_days: int) -> tuple[pd.DataFrame, pd.DatetimeIndex]:
+    """Ham tablodan temiz FATURA KALEMLERİNİ ve mağaza açık günlerini üretir (tek temizleme yolu).
+
+    Adımlar: sütun adlarını eşitle, tekrar eden satırları at, iptal–satış eşleştirmesiyle iptalleri düş,
+    qty > 0 ve price > 0 filtrele, ülkeye göre süz. Hem günlük tablo (`clean_online_retail`) hem kalem tablosu
+    (`build_lines`) buradan türetilir; böylece günlük toplamlar kalemlerin toplamıyla birebir aynıdır.
+    Döner: (kalem tablosu [invoice, item_id, customer_id, ts, date, qty, price, ...], açık günler)."""
     df = raw.rename(columns={"Invoice": "invoice", "InvoiceNo": "invoice", "StockCode": "item_id",
                              "Quantity": "qty", "InvoiceDate": "ts", "Price": "price",
                              "UnitPrice": "price", "Country": "country",
@@ -69,14 +74,64 @@ def clean_online_retail(raw: pd.DataFrame, country: str = "United Kingdom", top_
     df = df[(df["qty"] > 0) & (df["price"] > 0)]
     if country and "country" in df:
         df = df[df["country"] == country]
+    return df, open_days
 
-    daily = (df.groupby(["item_id", "date"])
-               .agg(qty=("qty", "sum"), price=("price", "mean"))
-               .reset_index())
+
+def _daily_from_lines(df: pd.DataFrame) -> pd.DataFrame:
+    return (df.groupby(["item_id", "date"])
+              .agg(qty=("qty", "sum"), price=("price", "mean"))
+              .reset_index())
+
+
+def _tables(raw: pd.DataFrame, country: str | None, top_n: int, cancel_window_days: int) -> tuple[pd.DataFrame, pd.DataFrame]:
+    df, open_days = _clean_lines(raw, country, cancel_window_days)
+    daily = _daily_from_lines(df)
     top = daily.groupby("item_id")["qty"].sum().nlargest(top_n).index
     out = fill_missing_days(daily[daily["item_id"].isin(top)])
     out["is_open"] = out["date"].isin(open_days).astype(int)
-    return out
+    if "customer_id" not in df:
+        df = df.assign(customer_id=np.nan)
+    L = df[df["item_id"].isin(top)][["invoice", "item_id", "customer_id", "ts", "date", "qty", "price"]]
+    return out, L.reset_index(drop=True)
+
+
+def clean_online_retail(raw: pd.DataFrame, country: str = "United Kingdom", top_n: int = 50,
+                        cancel_window_days: int = CANCEL_WINDOW_DAYS) -> pd.DataFrame:
+    """Günlük talep tablosu: date | item_id | qty | price | is_open."""
+    return _tables(raw, country, top_n, cancel_window_days)[0]
+
+
+def build_lines(raw: pd.DataFrame, country: str = "United Kingdom", top_n: int = 50,
+                cancel_window_days: int = CANCEL_WINDOW_DAYS) -> pd.DataFrame:
+    """Kalem düzeyi temiz tablo (iptaller düşülmüş): `clean_online_retail` ile AYNI temizleme ve aynı ürün kümesi.
+
+    Şema: invoice | item_id | customer_id | ts | date | qty | price. Her (item_id, date) için kalem qty toplamı,
+    `clean_online_retail` çıktısındaki günlük qty ile birebir eşittir (tests/test_core.py::test_lines_match_daily).
+    `stock` modeli büyük (toptan) kalemleri bu tablodan ayırır."""
+    return _tables(raw, country, top_n, cancel_window_days)[1]
+
+
+def clean_with_lines(raw: pd.DataFrame, country: str = "United Kingdom", top_n: int = 50,
+                     cancel_window_days: int = CANCEL_WINDOW_DAYS) -> tuple[pd.DataFrame, pd.DataFrame]:
+    """(günlük tablo, kalem tablosu) birlikte; temizleme tek kez çalışır (pipeline bunu kullanır)."""
+    return _tables(raw, country, top_n, cancel_window_days)
+
+
+def make_demo_lines(daily: pd.DataFrame, seed: int = 7) -> pd.DataFrame:
+    """Demo/yüklenen günlük tablodan SENTETİK kalem tablosu: her ürün-gün talebini 1-3 kaleme böler (toplam korunur).
+    Gerçek kalem verisi olmadığında `stock` modelinin çalışması ve testler için; gerçek toptan bilgisi içermez."""
+    rng = np.random.default_rng(seed)
+    d = daily[daily["qty"] > 0][["item_id", "date", "qty", "price"]].reset_index(drop=True)
+    n = rng.integers(1, 4, len(d))
+    rep = d.loc[d.index.repeat(n)].reset_index(drop=True)
+    w = rng.random(len(rep)) + 0.2
+    share = pd.Series(w).groupby([rep["item_id"], rep["date"]]).transform(lambda s: s / s.sum()).to_numpy()
+    rep["qty"] = rep["qty"] * share
+    rep["invoice"] = [f"D{i}" for i in range(len(rep))]
+    rep["customer_id"] = np.nan
+    rep["ts"] = rep["date"] + pd.Timedelta(hours=10)
+    rep["price"] = rep["price"].fillna(1.0)
+    return rep[["invoice", "item_id", "customer_id", "ts", "date", "qty", "price"]]
 
 
 def ensure_is_open(df: pd.DataFrame) -> pd.DataFrame:
