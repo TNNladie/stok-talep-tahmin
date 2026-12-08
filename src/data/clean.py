@@ -79,6 +79,17 @@ def clean_online_retail(raw: pd.DataFrame, country: str = "United Kingdom", top_
     return out
 
 
+def ensure_is_open(df: pd.DataFrame) -> pd.DataFrame:
+    """`is_open` sütunu yoksa türetir (tek yer; ensemble ve toplam model yolları bunu kullanır).
+
+    Kural: o tarihte hiçbir üründe satış (qty > 0) yoksa mağaza kapalı = 0; takvim tüm ürünlerde aynıdır.
+    Sütun varsa df aynen döner. Yüklenen CSV'lerde (date,item_id,qty,price) bu kural kullanılır."""
+    if "is_open" in df.columns:
+        return df
+    sold = (df["qty"].fillna(0) > 0).groupby(df["date"]).transform("any")
+    return df.assign(is_open=sold.astype(int))
+
+
 def clean_store_item(raw: pd.DataFrame, store: int = 1) -> pd.DataFrame:
     df = raw[raw["store"] == store].rename(columns={"item": "item_id", "sales": "qty"})
     df["date"] = pd.to_datetime(df["date"])
@@ -97,7 +108,7 @@ def fill_missing_days(daily: pd.DataFrame) -> pd.DataFrame:
         g = g.set_index("date").reindex(full_dates)
         g["item_id"] = item
         g["qty"] = g["qty"].fillna(0)
-        g["price"] = g["price"].ffill().bfill()
+        g["price"] = g["price"].ffill()          # bfill YOK: ilk satıştan önceki günlere gelecekteki fiyat yazılmaz
         out.append(g.rename_axis("date").reset_index())
     return pd.concat(out, ignore_index=True)[["date", "item_id", "qty", "price"]]
 

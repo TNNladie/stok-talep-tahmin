@@ -1,0 +1,14 @@
+[val] tweedie1.7 (referans)                    MAE=37.123  WAPE=85.95  RMSE=121.94  folds=[32.432, 40.058, 38.878]  (17.3s)  | s*=0.775 MAE_s=36.732 WAPE_s=84.9
+[val] tweedie1.1                               MAE=38.689  WAPE=89.82  RMSE=120.94  folds=[35.112, 41.168, 39.786]  (19.1s)  | s*=0.625 MAE_s=36.996 WAPE_s=85.509
+[val] tweedie1.3                               MAE=38.095  WAPE=88.39  RMSE=121.08  folds=[34.261, 40.634, 39.391]  (19.0s)  | s*=0.65 MAE_s=36.954 WAPE_s=85.403
+[val] tweedie1.5                               MAE=37.454  WAPE=86.82  RMSE=121.55  folds=[33.258, 40.055, 39.05]  (25.0s)  | s*=0.725 MAE_s=36.81 WAPE_s=85.082
+[val] tweedie1.9                               MAE=36.955  WAPE=85.53  RMSE=122.36  folds=[32.077, 40.019, 38.769]  (24.2s)  | s*=0.825 MAE_s=36.708 WAPE_s=84.85
+[val] poisson                                  MAE=40.349  WAPE=93.80  RMSE=120.18  folds=[37.318, 42.997, 40.733]  (24.4s)  | s*=0.6 MAE_s=37.208 WAPE_s=86.048
+[val] regression_l1                            MAE=37.016  WAPE=85.72  RMSE=121.59  folds=[32.412, 40.153, 38.482]  (28.7s)  | s*=0.775 MAE_s=36.639 WAPE_s=84.694
+[val] quantile0.5                              MAE=37.046  WAPE=85.80  RMSE=121.59  folds=[32.534, 40.16, 38.444]  (19.8s)  | s*=0.8 MAE_s=36.673 WAPE_s=84.795
+[val] regression_l2                            MAE=45.467  WAPE=106.03  RMSE=120.79  folds=[43.844, 47.549, 45.009]  (15.1s)  | s*=0.6 MAE_s=38.959 WAPE_s=90.335
+[val] huber_a5                                 MAE=36.881  WAPE=85.35  RMSE=122.08  folds=[31.986, 40.207, 38.45]  (19.1s)  | s*=0.875 MAE_s=36.744 WAPE_s=84.948
+[val] huber_a20                                MAE=37.196  WAPE=86.19  RMSE=121.35  folds=[32.866, 40.234, 38.489]  (20.1s)  | s*=0.775 MAE_s=36.739 WAPE_s=84.959
+[val] huber_a80                                MAE=40.161  WAPE=93.50  RMSE=120.06  folds=[37.911, 42.189, 40.384]  (14.6s)  | s*=0.6 MAE_s=37.133 WAPE_s=85.925
+[val] log1p+L2                                 MAE=36.767  WAPE=84.98  RMSE=123.58  folds=[31.312, 39.983, 39.007]  (17.0s)  | s*=1.1 MAE_s=36.729 WAPE_s=84.944
+[val] log1p+L2+smear                           MAE=37.358  WAPE=86.62  RMSE=121.86  folds=[33.274, 39.816, 38.986]  (38.2s)  | s*=0.75 MAE_s=36.708 WAPE_s=84.893

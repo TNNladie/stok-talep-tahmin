@@ -1,0 +1,4 @@
+[val] xgb tweedie1.5 (mevcut ayar)             MAE=37.771  WAPE=87.47  RMSE=122.08  folds=[33.097, 40.556, 39.66]  (11.6s)  | s*=0.725 MAE_s=37.134 WAPE_s=85.827
+[val] xgb tweedie1.9 hl=180                    MAE=37.622  WAPE=87.12  RMSE=121.99  folds=[32.912, 40.412, 39.542]  (9.4s)  | s*=0.75 MAE_s=37.035 WAPE_s=85.594
+[val] xgb absoluteerror hl=180                 MAE=37.577  WAPE=87.05  RMSE=121.00  folds=[33.118, 40.99, 38.624]  (12.1s)  | s*=0.725 MAE_s=36.822 WAPE_s=85.127
+[val] xgb tweedie1.9 hl=180 d6 lr.03 n1000 mcw5 MAE=37.854  WAPE=87.72  RMSE=121.07  folds=[33.45, 40.585, 39.526]  (10.2s)  | s*=0.675 MAE_s=36.779 WAPE_s=84.983

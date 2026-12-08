@@ -15,7 +15,10 @@ except Exception:  # paket yoksa tatil özniteliği 0 olur
     _UK_HOLIDAYS = {}
 
 
-def add_features(df: pd.DataFrame, lags=(28, 35, 42, 56), windows=(7, 28), horizon: int = 28) -> pd.DataFrame:
+def add_features(df: pd.DataFrame, lags=(28, 35, 42, 56), windows=(7, 28), horizon: int = 28,
+                 extra: bool = True) -> pd.DataFrame:
+    """extra=True: EWM ve geçen-yıl projeksiyonu öznitelikleri eklenir, dom/month/is_weekend çıkarılır
+    (src/features/extra.py)."""
     df = df.sort_values(["item_id", "date"]).copy()
     g = df.groupby("item_id")["qty"]
     for lag in lags:
@@ -27,9 +30,11 @@ def add_features(df: pd.DataFrame, lags=(28, 35, 42, 56), windows=(7, 28), horiz
     # Satış yapılan gün oranı (aralıklı talep göstergesi)
     df["nz_rate_28"] = (shifted > 0).astype(float).where(shifted.notna()).groupby(df["item_id"]).transform(
         lambda s: s.rolling(28, min_periods=1).mean())
-    # Geçen yılın aynı dönemi: t-364 etrafında 28 günlük ortalama (en yakın gün t-350 >= ufuk)
-    s364 = g.shift(364)
-    df["yoy_mean_28"] = s364.groupby(df["item_id"]).transform(lambda s: s.rolling(28, min_periods=1, center=True).mean())
+    # Geçen yılın aynı dönemi: t-378..t-351 ortalaması (t-364 merkezli 28 gün).
+    # center=True yerine kaydırma + geriye dönük pencere: veri kesim+28'de bittiğinde son test
+    # günlerinde pencere kısalmaz, eğitim ve tahmin aynı tanımı görür.
+    s351 = g.shift(351)
+    df["yoy_mean_28"] = s351.groupby(df["item_id"]).transform(lambda s: s.rolling(28, min_periods=1).mean())
     # Mağaza geneli talep seviyesi ve ürünün bu seviyeye oranı
     store = df.groupby("date")["qty"].sum(min_count=1).sort_index()
     store = store.rolling("28D", min_periods=1).mean().shift(horizon, freq="D")
@@ -46,7 +51,13 @@ def add_features(df: pd.DataFrame, lags=(28, 35, 42, 56), windows=(7, 28), horiz
     df["item_code"] = df["item_id"].astype("category").cat.codes
     if "price" in df and df["price"].notna().any():
         p_lag = df.groupby("item_id")["price"].shift(horizon)
-        df["price_rel"] = p_lag / p_lag.groupby(df["item_id"]).transform("mean")
+        # payda: yalnızca geçmiş (p_lag'in o güne kadarki genişleyen ortalaması); kesim sonrası fiyat sızmaz
+        csum = p_lag.fillna(0).groupby(df["item_id"]).cumsum()
+        cnt = p_lag.notna().astype(int).groupby(df["item_id"]).cumsum()
+        df["price_rel"] = p_lag / (csum / cnt.where(cnt > 0))
+    if extra:
+        from src.features.extra import add_extra_features
+        df = add_extra_features(df, horizon)
     return df
 
 
@@ -56,14 +67,19 @@ def feature_columns(df: pd.DataFrame) -> list[str]:
 
 
 def future_open_days(df: pd.DataFrame, dates: pd.DatetimeIndex) -> np.ndarray:
-    """Gelecek günlerin açık/kapalı tahmini: geçmişte o haftanın günü ve takvim günü (ay-gün)
-    çoğunlukla açıksa açık kabul edilir (ör. cumartesi ve Noel–Yılbaşı kapanışı)."""
+    """Gelecek günlerin açık/kapalı tahmini.
+
+    Kapalı = kapalı haftanın günü (geçmişte çoğunlukla kapalı; ör. cumartesi) VEYA tatil kapanışı:
+    geçmişte aynı ay-gün, KAPALI haftanın günlerine denk gelmeyen yıllarda çoğunlukla kapalıydı
+    (ör. Noel–Yılbaşı). Geçen yıl cumartesiye denk gelen bir tarih bu yüzden kapalı sayılmaz."""
     if "is_open" not in df:
         return np.ones(len(dates), dtype=int)
     days = df.drop_duplicates("date")[["date", "is_open"]]
     by_dow = days.groupby(days["date"].dt.dayofweek)["is_open"].mean()
-    by_md = days.groupby(days["date"].dt.strftime("%m-%d"))["is_open"].mean()
+    closed_dow = set(by_dow.index[by_dow < 0.5])
     dow_ok = dates.dayofweek.map(by_dow).fillna(1).to_numpy() >= 0.5
+    base = days[~days["date"].dt.dayofweek.isin(closed_dow)]          # kapalı-gün-olmayan geçmiş günler
+    by_md = base.groupby(base["date"].dt.strftime("%m-%d"))["is_open"].mean()
     md_ok = pd.Index(dates.strftime("%m-%d")).map(by_md).fillna(1).to_numpy() >= 0.5
     return (dow_ok & md_ok).astype(int)
 

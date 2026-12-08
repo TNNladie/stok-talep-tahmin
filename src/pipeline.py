@@ -13,7 +13,7 @@ from src.config import ROOT, load_config
 from src.data.clean import clean_online_retail, clean_store_item, make_demo_data
 from src.evaluation.backtest import backtest
 from src.evaluation.segments import classify, segment_metrics
-from src.models.ml import ML_MODELS
+from src.models.ml import FINAL_MODEL, ML_MODELS, TOTAL_MODEL
 
 warnings.filterwarnings("ignore", category=UserWarning)
 
@@ -41,14 +41,15 @@ def main() -> None:
     print(f"Günlük tablo: {len(daily):,} satır, {daily['item_id'].nunique()} ürün "
           f"({daily['date'].min().date()} → {daily['date'].max().date()})")
 
-    preds, summary = backtest(daily, cfg)
+    preds, summary = backtest(daily, cfg, ML_MODELS + [FINAL_MODEL, TOTAL_MODEL])
     res = ROOT / "results"
     res.mkdir(exist_ok=True)
     preds.to_parquet(res / "predictions.parquet", index=False)
     summary.round(3).to_csv(res / "model_comparison.csv")
     seg = classify(daily)
     seg.to_csv(res / "item_segments.csv", index=False)
-    segment_metrics(preds, seg, ML_MODELS + ["ma_28"]).round(3).to_csv(res / "segment_metrics.csv", index=False)
+    seg_models = ML_MODELS + [FINAL_MODEL, TOTAL_MODEL, "ma_28", "mm_28_open"]
+    segment_metrics(preds, seg, seg_models).round(3).to_csv(res / "segment_metrics.csv", index=False)
     print("\nModel karşılaştırması (test katlarının ortalaması):\n", summary.round(3))
 
 

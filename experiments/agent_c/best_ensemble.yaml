@@ -1,0 +1,21 @@
+# Ajan C — seçilen son topluluk yöntemi (yalnızca doğrulama katlarında seçildi; seçim ölçütü LOFO MAE)
+name: lgbm_bag5_x_med28open
+members:
+  lgbm_bag5:                  # 5 tohumlu LightGBM (configs/tuned_params.yaml, Tweedie, mevcut öznitelikler)
+    model: lightgbm
+    params: configs/tuned_params.yaml:lightgbm
+    random_states: [42, 1, 2, 3, 4]   # tahminlerin basit ortalaması
+    weight: 0.4
+  med28_open:                 # ürün başına son 28 AÇIK günün qty medyanı (cutoff'a kadar), tüm ufka sabit
+    model: baseline
+    weight: 0.6
+global_scale: 1.0             # ölçekli varyant (0.5/0.5 x 0.90) LOFO'da daha kötüydü
+segment_scale: null           # segment ölçeği LOFO'da kazanç sağlamadı
+post_process: "pred = max(0, 0.4*bag5 + 0.6*med28_open) * is_open"
+selection:
+  split: val
+  criterion: LOFO_MAE (parametre 2 katta seçilir, 3. katta ölçülür)
+  weight_grid_step: 0.1
+  val_MAE: 36.521
+  val_WAPE: 84.46
+  LOFO_MAE: 36.624

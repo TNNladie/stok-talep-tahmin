@@ -3,11 +3,18 @@
 SS  = z * sigma_e * sqrt(L)
 ROP = D_L + SS
 Q   = max(0, D_{L+R} + SS - eldeki_stok)   (yalnızca stok <= ROP ise)
+Talep girdisi: D_L ve D_{L+R} için `pred_total` (28 günlük toplam çıktı) tercih edilir; yoksa günlük
+`pred`'e düşülür (bkz. demand_column).
 """
 from dataclasses import dataclass
 
 import numpy as np
 from scipy.stats import norm
+
+
+def demand_column(forecast) -> str:
+    """Stok önerisi için kullanılacak tahmin sütunu: `pred_total` varsa o, yoksa `pred` (geriye uyumlu)."""
+    return "pred_total" if "pred_total" in forecast.columns else "pred"
 
 
 @dataclass
@@ -27,4 +34,4 @@ def recommend(forecast: np.ndarray, residual_std: float, on_hand: float,
     rop = d_l + ss
     order = on_hand <= rop
     q = max(0.0, d_lr + ss - on_hand) if order else 0.0
-    return Recommendation(round(ss, 1), round(rop, 1), float(np.ceil(q)), bool(order))
+    return Recommendation(float(round(ss, 1)), float(round(rop, 1)), float(np.ceil(q)), bool(order))

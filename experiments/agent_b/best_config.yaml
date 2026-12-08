@@ -1,0 +1,47 @@
+# Ajan B (kayıp fonksiyonu & hiperparametre) — yalnızca doğrulama katlarında (val) seçildi.
+# Öznitelik seti değişmedi (harness.make_feat). Uygulama: experiments/agent_b/common.py::fit_predict
+# Tahmin = clip(model.predict, 0) * is_open * scale
+lightgbm:
+  objective: tweedie
+  params:
+    objective: tweedie
+    tweedie_variance_power: 1.9
+    n_estimators: 1000
+    learning_rate: 0.02
+    num_leaves: 127
+    min_child_samples: 10
+    colsample_bytree: 0.5
+    subsample: 0.8
+    subsample_freq: 1
+    reg_lambda: 1.0
+    reg_alpha: 0.001
+    min_split_gain: 0.0
+    max_bin: 255
+    verbose: -1
+    n_jobs: 1
+  target_clip_quantile: 0.99          # ürün bazında, yalnızca eğitim hedefi
+  sample_weight:
+    type: exponential_time_decay      # w = 0.5 ** ((train_date_max - date).days / half_life)
+    half_life_days: 180
+    closed_day_weight: 1.0            # kapalı günler eğitimde tutulur (0 ağırlık / çıkarma kötüleştirdi)
+  scale: 0.85                         # val katlarında seçildi (0.60–1.20 tarama)
+  val: {MAE: 36.564, WAPE: 84.476, MAE_unscaled: 36.713}
+
+xgboost:
+  params:
+    objective: "reg:tweedie"
+    tweedie_variance_power: 1.9
+    n_estimators: 1000
+    learning_rate: 0.03
+    max_depth: 6
+    min_child_weight: 5
+    subsample: 0.8
+    colsample_bytree: 0.5
+    reg_lambda: 5.0
+    n_jobs: 1
+  target_clip_quantile: 0.99
+  sample_weight:
+    type: exponential_time_decay
+    half_life_days: 180
+  scale: 0.675
+  val: {MAE: 36.779, WAPE: 84.983, MAE_unscaled: 37.854}

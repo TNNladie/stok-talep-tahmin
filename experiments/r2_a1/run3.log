@@ -1,0 +1,2 @@
+[val] SECILEN B4 clip=None 3 tohum blend       MAE=36.325  WAPE=83.93  Bias=0.414  WAPE_28g=58.89  folds=[30.816, 39.919, 38.239]  (276.1s)
+[test] SECILEN B4 clip=None 3 tohum blend       MAE=41.664  WAPE=77.76  Bias=0.474  WAPE_28g=53.48  folds=[36.899, 45.863, 42.23]  (283.3s)

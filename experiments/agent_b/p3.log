@@ -1,0 +1,16 @@
+[I 2026-12-07 18:04:57,134] A new study created in memory with name: no-name-295e042a-b297-4eb2-866f-c5b6c0beeb63
+[val] optuna[tw19_hl180] t0                    MAE=36.713  WAPE=84.89  RMSE=122.48  folds=[31.442, 39.831, 38.864]  (17.1s)  | s*=0.85 MAE_s=36.564 WAPE_s=84.476
+[val] optuna[tw19_hl180] t1                    MAE=38.024  WAPE=88.13  RMSE=121.87  folds=[33.704, 40.921, 39.447]  (10.9s)  | s*=0.7 MAE_s=37.196 WAPE_s=86.031
+[val] optuna[tw19_hl180] t2                    MAE=37.166  WAPE=86.00  RMSE=121.86  folds=[32.184, 40.352, 38.962]  (10.2s)  | s*=0.725 MAE_s=36.554 WAPE_s=84.438
+[val] optuna[tw19_hl180] t3                    MAE=38.433  WAPE=89.05  RMSE=120.59  folds=[33.942, 41.339, 40.017]  (12.7s)  | s*=0.625 MAE_s=36.827 WAPE_s=85.078
+[val] optuna[tw19_hl180] t4                    MAE=37.561  WAPE=86.93  RMSE=121.37  folds=[32.606, 40.956, 39.12]  (6.3s)  | s*=0.7 MAE_s=36.711 WAPE_s=84.772
+[val] optuna[tw19_hl180] t5                    MAE=36.744  WAPE=84.97  RMSE=122.42  folds=[31.526, 39.832, 38.875]  (11.0s)  | s*=0.85 MAE_s=36.606 WAPE_s=84.588
+[val] optuna[tw19_hl180] t6                    MAE=37.851  WAPE=87.69  RMSE=121.04  folds=[33.355, 41.004, 39.195]  (14.7s)  | s*=0.675 MAE_s=36.848 WAPE_s=85.13
+[val] optuna[tw19_hl180] t7                    MAE=40.656  WAPE=94.40  RMSE=119.80  folds=[36.971, 43.553, 41.445]  (2.8s)  | s*=0.6 MAE_s=37.101 WAPE_s=85.754
+[val] optuna[tw19_hl180] t8                    MAE=39.058  WAPE=90.54  RMSE=120.16  folds=[34.703, 41.862, 40.61]  (4.7s)  | s*=0.6 MAE_s=36.937 WAPE_s=85.315
+[val] optuna[tw19_hl180] t9                    MAE=36.986  WAPE=85.54  RMSE=122.33  folds=[31.778, 39.985, 39.193]  (10.5s)  | s*=0.8 MAE_s=36.716 WAPE_s=84.814
+[val] optuna[tw19_hl180] t10                   MAE=39.075  WAPE=90.66  RMSE=120.52  folds=[35.164, 41.734, 40.327]  (3.9s)  | s*=0.6 MAE_s=36.8 WAPE_s=85.031
+[val] optuna[tw19_hl180] t11                   MAE=36.781  WAPE=85.06  RMSE=122.15  folds=[31.588, 39.959, 38.797]  (18.2s)  | s*=0.85 MAE_s=36.602 WAPE_s=84.578
+[val] optuna[tw19_hl180] t12                   MAE=36.999  WAPE=85.57  RMSE=121.62  folds=[31.819, 40.178, 39.001]  (11.6s)  | s*=0.775 MAE_s=36.592 WAPE_s=84.528
+[val] optuna[tw19_hl180] t13                   MAE=37.186  WAPE=86.02  RMSE=121.82  folds=[32.078, 40.386, 39.094]  (10.6s)  | s*=0.75 MAE_s=36.619 WAPE_s=84.596
+EN İYİ: 36.554 {'num_leaves': 158, 'min_child_samples': 9, 'learning_rate': 0.01459500698827721, 'n_estimators': 500, 'colsample_bytree': 0.5129695700716763, 'subsample': 0.762378215816119, 'reg_lambda': 0.08587568688597208, 'reg_alpha': 0.014618962793704957, 'min_split_gain': 0.6118528947223795, 'max_bin': 255} {'MAE_raw': 37.166, 'scale': np.float64(0.725), 'WAPE_scaled': np.float64(84.438)}
