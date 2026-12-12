@@ -11,3 +11,5 @@ models/*.pkl
 mlruns/
 .DS_Store
 kaggle.json
+data/interim/*
+!data/interim/.gitkeep

@@ -1,39 +1,31 @@
-# Proje ayarları — tüm scriptler buradan okur
+# Proje ayarları — tüm scriptler buradan okur (yeniden kurulum, Aralık 2026)
 data:
-  source: online_retail_ii        # online_retail_ii | store_item | demo
-  raw_dir: data/raw
-  processed_path: data/processed/daily.parquet
+  zip_url: https://archive.ics.uci.edu/static/public/502/online+retail+ii.zip
+  raw_xlsx: data/raw/online_retail_II.xlsx      # iki sayfa: Year 2009-2010, Year 2010-2011
+  raw_parquet: data/raw/online_retail_II.parquet
+  lines_path: data/interim/lines.parquet          # etiketli fatura kalemleri
+  weekly_path: data/processed/weekly.parquet      # ürün x hafta talep tablosu
+  items_path: data/processed/items.parquet        # seçilen ürünler ve etiketleri
+  quality_report: reports/veri_kalitesi.md
   country: United Kingdom
-  top_n_items: 50
+  n_items: 100                  # sipariş sıklığına göre seçilen ürün sayısı
+  min_active_week_share: 0.80   # ürün, gözlem haftalarının en az bu kadarında satılmış olmalı
+  bulk_quantile: 0.99           # tanımlayıcı "toptan kalem" etiketi (yalnızca analiz için)
 
 forecast:
-  horizon: 28                     # gün
-  n_folds: 3                      # genişleyen pencere kat sayısı
-  lags: [28, 35, 42, 56]
-  rolling_windows: [7, 28]
+  freq: W-MON                   # hafta başlangıcı pazartesi
+  horizon_weeks: 4              # 28 gün = 4 hafta
+  step_weeks: 1
 
-models:
-  random_forest:
-    n_estimators: 300
-    max_depth: 12
-    min_samples_leaf: 5
-    n_jobs: -1
-  xgboost:
-    n_estimators: 500
-    learning_rate: 0.05
-    max_depth: 6
-    subsample: 0.8
-    colsample_bytree: 0.8
-  lightgbm:
-    n_estimators: 600
-    learning_rate: 0.05
-    num_leaves: 31
-    subsample: 0.8
-    subsample_freq: 1
-    colsample_bytree: 0.8
-    verbose: -1
+backtest:
+  # origin = eğitimde görülen son hafta (dahil). Tahmin: origin+1 ... origin+4 hafta.
+  validation:                   # model seçimi / ayar yalnızca burada
+    - {start: "2010-08-30", end: "2010-11-08"}
+    - {start: "2011-03-07", end: "2011-07-04"}
+  test:                         # en sonda bir kez ölçülür
+    - {start: "2011-07-11", end: "2011-10-31"}
 
 inventory:
-  lead_time_days: 7               # L
-  review_period_days: 7           # R
-  service_level: 0.95             # z ≈ 1.65
+  lead_time_days: 7
+  review_period_days: 7
+  service_level: 0.95

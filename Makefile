@@ -1,16 +1,26 @@
-.PHONY: install data demo run app test lint all
+.PHONY: install data baselines validate test-stage run forecast app test lint demo all
 
 install:
 	pip install -r requirements.txt
 
 data:
 	python -m src.data.download
+	python -m src.data.clean
 
-demo:
-	python -m src.pipeline --demo
+baselines:
+	python -m src.evaluate_baselines
+
+validate:
+	python -m src.train_model --stage validation
+
+test-stage:
+	python -m src.train_model --stage test
 
 run:
 	python -m src.pipeline
+
+forecast:
+	python -m src.pipeline --forecast
 
 app:
 	streamlit run app/streamlit_app.py
@@ -21,4 +31,7 @@ test:
 lint:
 	ruff check src app tests
 
-all: data run test
+demo:
+	python -m src.pipeline --demo
+
+all: run forecast test
