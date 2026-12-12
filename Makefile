@@ -1,4 +1,4 @@
-.PHONY: install data baselines quantile analysis validate test-stage run forecast app test lint demo all
+.PHONY: install data baselines quantile analysis store-item validate test-stage run forecast app test lint demo all
 
 install:
 	pip install -r requirements.txt
@@ -20,6 +20,9 @@ quantile:
 
 analysis:
 	python -m src.analysis
+
+store-item:
+	python -m src.evaluate_store_item --stores 1 2 3
 
 test-stage:
 	python -m src.train_model --stage test

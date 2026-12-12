@@ -13,3 +13,5 @@ mlruns/
 kaggle.json
 data/interim/*
 !data/interim/.gitkeep
+.env
+.streamlit/secrets.toml

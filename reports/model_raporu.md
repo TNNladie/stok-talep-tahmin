@@ -396,7 +396,7 @@ Ayrıntılar: [analiz_raporu.md](analiz_raporu.md) (sütun tanımları için [..
 1. **Dayanıklı `store_qty`:** toptan kalemleri dışlayan seri (ya da sipariş sayısı) ile mevsim oranını ve `ya_store_idx` özniteliklerini yeniden hesapla; yalnızca doğrulamada değerlendir.
 2. **Ayrı toptan sipariş modeli:** normal talep ile toptan siparişi ayrı modelle; toptan kısım için sipariş olasılığı.
 3. **Daha fazla ürün:** 100'ün ötesine, farklı talep sınıflarını da kapsayacak şekilde genişlet.
-4. **Kaggle Store Item çapraz veri testi (Sprint 8):** yapılmadı; Kaggle API anahtarı gerektiriyor. Yöntemin başka bir veri setinde genelleme testi bu nedenle açık.
+4. **Kaggle Store Item çapraz veri testi (Sprint 8):** ayrı bir kontrol seti olarak yapıldı (`make store-item`); sonuçlar [kontrol_seti_raporu.md](kontrol_seti_raporu.md) içinde. Kaggle verisi elle indirilir (bkz. README).
 5. Doğrulama dönemini 2011-06-13'te bitirerek (embargo) K1'i gidermek, bir sonraki turda seçim yeniden başlayacağı için.
 6. **Literatür taraması:** bölüm ekip tarafından yazılacak.
 
