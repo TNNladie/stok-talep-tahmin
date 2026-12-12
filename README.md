@@ -271,7 +271,6 @@ xlsx'ten parquet'e ilk dönüşüm (`make data`) birkaç dakika sürebilir; `mak
 ```
 .github/workflows/ci.yml      CI: ruff + pytest (Python 3.11)
 .streamlit/config.toml        Streamlit ayarları
-CLAUDE.md                     Yapay zekâ destekli çalışma kuralları
 Makefile                      make hedefleri
 configs/config.yaml           Tüm parametreler (veri, dönemler, stok, maliyet)
 pytest.ini, ruff.toml         Test ve lint ayarları
@@ -346,7 +345,6 @@ Ekip üyelerinin isimleri depoda tutulmaz; roller:
 - Her iş bir Issue, ardından `feat/<ad>` dalı, Pull Request, 1 onay ve `main` akışıyla ilerler.
 - CI her PR'da `ruff check src app tests` ve `pytest` çalıştırır; ikisi de geçmeden birleştirilmez.
 - Model seçimi yalnızca doğrulama döneminde yapılır; test bir kez çalıştırılır.
-- Projede yapay zekâ destekli çalışma kullanılmıştır ve [CLAUDE.md](CLAUDE.md) kurallarına uyar (görev bölme, alt ajanlar, doğrulama adımları). Çıktılar ekip tarafından gözden geçirilir ve testlerle doğrulanır.
 
 ## Veri kaynakları ve lisans notları
 

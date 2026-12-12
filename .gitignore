@@ -15,3 +15,7 @@ data/interim/*
 !data/interim/.gitkeep
 .env
 .streamlit/secrets.toml
+
+# Yerel yapay zekâ çalışma kuralları (repoya girmez)
+CLAUDE.md
+.claude/
