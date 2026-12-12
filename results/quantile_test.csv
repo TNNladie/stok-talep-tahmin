@@ -1,0 +1,4 @@
+method,level,pinball,n,coverage_80,width_80,width_80_rel,coverage_90,width_90,width_90_rel
+residual,weekly,0.1706,6800,0.7882,292.0627,1.5462,0.8897,425.3127,2.2516
+residual,total_2w,0.1365,1700,0.79,474.0679,1.2765,0.8865,701.5318,1.889
+residual,total_4w,0.1184,1700,0.7724,865.513,1.1455,0.8818,1240.4381,1.6417

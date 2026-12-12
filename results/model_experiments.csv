@@ -1,0 +1,53 @@
+name,description,val_WAPE,val_WAPE_4w,val_Bias,val_MASE,val_WAPE_2010,val_WAPE_2011,n_origins,seconds
+g00_scaled_l1,"ölçekli hedef (y/s), l1, tüm öznitelikler",51.625,38.085,0.823,0.872,49.075,54.217,29,14.7
+g01_scaled_l2,"ölçekli hedef, l2",56.963,41.585,0.999,0.961,52.678,61.32,29,11.9
+g02_scaled_l1_wscale,"ölçekli hedef, l1, örnek ağırlığı = s",52.64,39.353,0.825,0.881,50.858,54.45,29,21.1
+g03_scaled_l2_wscale,"ölçekli hedef, l2, ağırlık = s",58.691,43.124,1.015,0.967,56.03,61.396,29,13.1
+g04_raw_tweedie,"ham qty, tweedie, normalize yok",55.386,40.326,0.945,0.924,52.237,58.587,29,13.3
+g05_raw_poisson,"ham qty, poisson",55.431,40.18,0.968,0.93,52.381,58.532,29,13.6
+g06_log_l2,"log1p hedef, l2, normalize yok",52.363,39.601,0.778,0.885,49.597,55.174,29,13.3
+g07_scaled_l1_winsor,ölçekli l1 + hedef %99 winsor,51.742,38.136,0.822,0.874,49.097,54.431,29,13.7
+g08_scaled_l1_itemcat,ölçekli l1 + item_id kategorik,50.863,37.109,0.843,0.859,48.763,52.998,29,15.2
+a_drop_lags,g08 - lags grubu çıkarıldı,51.147,37.362,0.846,0.863,48.94,53.39,29,14.9
+a_drop_roll,g08 - roll grubu çıkarıldı,51.031,37.172,0.85,0.861,48.817,53.282,29,11.6
+a_drop_ewm,g08 - ewm grubu çıkarıldı,50.948,37.011,0.849,0.86,48.656,53.278,29,16.2
+a_drop_zero,g08 - zero grubu çıkarıldı,50.978,37.125,0.847,0.861,48.854,53.137,29,15.6
+a_drop_trend,g08 - trend grubu çıkarıldı,50.944,37.175,0.847,0.86,48.912,53.01,29,21.2
+a_drop_orders,g08 - orders grubu çıkarıldı,51.104,37.267,0.85,0.864,48.757,53.49,29,12.3
+a_drop_store,g08 - store grubu çıkarıldı,50.952,37.25,0.839,0.86,48.843,53.096,29,13.3
+a_drop_price,g08 - price grubu çıkarıldı,50.989,37.154,0.845,0.859,48.654,53.364,29,13.9
+a_drop_calendar,g08 - calendar grubu çıkarıldı,50.827,37.253,0.82,0.862,48.565,53.125,29,13.8
+a_drop_yearago,g08 - yearago grubu çıkarıldı,50.847,36.722,0.858,0.858,48.763,52.965,29,14.3
+s_scale_median_8,"g08, ölçek s = median_8+1",51.567,37.594,0.866,0.878,49.523,53.645,29,15.9
+s_scale_median_13,"g08, ölçek s = median_13+1",51.212,37.28,0.857,0.874,48.961,53.5,29,16.4
+s_scale_mean_26,"g08, ölçek s = mean_26+1",50.715,36.779,0.832,0.859,48.541,52.926,29,14.2
+s_scale_ewm_01,"g08, ölçek s = ewm_01+1",50.697,36.794,0.844,0.855,48.865,52.56,29,14.7
+h1_small,"g08 + {'num_leaves': 7, 'min_child_samples': 100, 'n_estimators': 300}",50.451,36.828,0.825,0.853,48.01,52.934,29,11.8
+h2_trees150,g08 + {'n_estimators': 150},50.491,36.85,0.827,0.855,48.226,52.794,29,9.0
+h3_trees800_lr02,"g08 + {'n_estimators': 800, 'learning_rate': 0.02}",50.947,37.112,0.844,0.859,48.776,53.154,29,26.1
+h4_leaves31_mcs30,"g08 + {'num_leaves': 31, 'min_child_samples': 30}",51.765,37.886,0.865,0.871,49.953,53.607,29,21.3
+h5_mcs200,g08 + {'min_child_samples': 200},50.606,36.747,0.836,0.856,48.411,52.839,29,15.1
+h6_ff05,g08 + {'feature_fraction': 0.5},51.032,37.13,0.84,0.861,49.16,52.935,29,11.8
+h7_huber,"g08 + {'objective': 'huber', 'alpha': 1.0}",52.902,37.502,0.947,0.887,50.442,55.403,29,15.0
+h8_q55,"g08 + {'objective': 'quantile', 'alpha': 0.55}",51.796,37.281,0.904,0.873,49.122,54.515,29,16.0
+h9_l2reg30_ff05,"g08 + {'reg_lambda': 30.0, 'feature_fraction': 0.5, 'n_estimators': 250}",50.634,36.931,0.83,0.856,48.691,52.61,29,9.3
+c_all,"küçük model, s=mean_26, item_cat, öznitelikler: all",50.363,36.606,0.812,0.855,48.103,52.661,29,10.4
+c_core,"küçük model, s=mean_26, item_cat, öznitelikler: core",50.819,37.347,0.816,0.864,48.181,53.502,29,6.7
+c_core_cal,"küçük model, s=mean_26, item_cat, öznitelikler: core_cal",50.53,36.571,0.847,0.855,48.081,53.019,29,6.9
+c_core_cal_ya,"küçük model, s=mean_26, item_cat, öznitelikler: core_cal_ya",50.487,36.92,0.807,0.855,48.081,52.932,29,7.5
+c_nolags_nozero,"küçük model, s=mean_26, item_cat, öznitelikler: nolags_nozero",50.452,36.674,0.814,0.854,48.089,52.855,29,8.1
+c_all_noitem,"küçük model, s=mean_26, item_cat YOK",50.963,37.553,0.789,0.863,48.234,53.738,29,7.9
+d_all_5seeds,"c_all, 5 tohum ortalaması",50.336,36.585,0.812,0.853,48.022,52.688,29,34.4
+d_nolags_5seeds,"c_nolags_nozero, 5 tohum",50.308,36.566,0.814,0.852,47.935,52.721,29,29.0
+d_all_5seeds_winsor,"c_all, 5 tohum + winsor 0.99",50.286,36.535,0.814,0.853,47.97,52.64,29,34.9
+baseline_croston_sba,temel yöntem (referans),53.024,38.02,0.855,0.929,48.752,57.368,29,0.0
+baseline_ma_13,temel yöntem (referans),52.972,38.584,0.868,0.92,49.34,56.664,29,0.0
+baseline_ma_4,temel yöntem (referans),54.69,39.636,0.932,0.909,48.849,60.627,29,0.0
+baseline_ma_8,temel yöntem (referans),52.686,37.5,0.908,0.897,47.647,57.809,29,0.0
+baseline_mmed_8,temel yöntem (referans),51.104,38.604,0.778,0.884,48.685,53.564,29,0.0
+baseline_naive,temel yöntem (referans),65.914,53.968,0.969,1.081,60.026,71.899,29,0.0
+baseline_seasonal_ma_8,temel yöntem (referans),52.081,36.896,0.9,0.891,47.647,56.589,29,0.0
+baseline_seasonal_naive_52,temel yöntem (referans),71.138,51.3,1.042,1.186,59.375,83.096,29,0.0
+baseline_ses,temel yöntem (referans),52.781,37.307,0.918,0.889,47.881,57.764,29,0.0
+e_blend_lgbm70_mmed8_30,d_all_5seeds + {'mmed_8': 0.3} (ağırlıklı harman),49.893,36.394,0.802,0.848,47.498,52.328,29,0.0
+e_blend_lgbm60_mmed8_20_sma8_20,"d_all_5seeds + {'mmed_8': 0.2, 'seasonal_ma_8': 0.2} (ağırlıklı harman)",49.827,35.824,0.823,0.848,47.18,52.518,29,0.0

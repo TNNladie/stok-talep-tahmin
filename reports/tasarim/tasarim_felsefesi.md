@@ -1,0 +1,11 @@
+# Depo Etiketi: görsel felsefe
+
+**Depo Etiketi**, bilginin ekranda değil etiketin üzerinde yaşadığı bir görsel harekettir. Bir depoda hiçbir şey süs için yazılmaz: palet etiketi, raf kodu ve sevk fişi tek bir işi yapar, o da doğru şeyin doğru yerde, ilk bakışta okunmasıdır. Bu hareket arayüzü o disipline bağlar. Her ürün bir etiket gibi okunur, her kart bir kâğıt parçası gibi durur: düz, kenarı ince çizgili, gölgesiz ve dört piksellik yumuşatılmış köşeli. Ekranın gösterişi yoktur, çünkü gösteriş okumayı yavaşlatır.
+
+Yazı, etiketin dilini taşır. Sipariş adedi, şablonla basılmış gibi dar ve kalın rakamlarla (Big Shoulders) yazılır; sayı sayfanın en büyük sesidir ve başka hiçbir şey onunla yarışmaz. Stok kodları, tarihler ve eksen değerleri daktilo harfiyle (IBM Plex Mono) dizilir; her hanenin genişliği aynıdır, böylece sütunlar bir raf sırası gibi hizalanır. Açıklayıcı metin sakin bir gövde yazısıyla (Instrument Sans) cümle düzeninde, sade Türkçe ve eylem fiilleriyle yazılır. Üç yazı tipinin üç ayrı görevi vardır ve hiçbiri başkasının işine karışmaz.
+
+Belirsizlik, süs olarak değil, ölçülmüş bir bant olarak çizilir. Tahmin tek bir çizgi gibi sunulmaz; çevresinde mavi bir aralık (%80 ve %90) yayılır ve kullanıcı ne kadar emin olunduğunu görür. Aynı mavi stok yelpazesinde de kullanılır; böylece "olası aralık" ekranın her yerinde aynı görsel kelimeyle söylenir. Bant ne kadar genişse söz o kadar temkinlidir ve bu temkin saklanmaz.
+
+Renk yalnızca anlam taşır. Forklift sarısı "sipariş ver" demektir: sipariş fişinin sol kenarındaki 45 derecelik sarı-lacivert tehlike şeridi, hedef stok çizgisi ve siparişin gelişi. Stoksuz kırmızısı yalnızca stoksuz kalma riskidir: olasılık değeri ve sıfır çizgisi. Geri kalan her şey raf grisi, kâğıt beyazı, lacivert mürekkep ve tek bir çizgi grisidir. Sipariş gerekmediğinde şerit hiç çizilmez ve renk susar; sessizlik de bir bilgidir.
+
+Bu sadelik titiz işçilikle ayakta durur. Tüm aralıklar sekiz pikselik ızgaraya oturur, kenar boşlukları cömert tutulur, hiçbir metin kutusunun kenarına değmez, hiçbir öğe bir diğerinin üzerine binmez. Fişin üst kenarındaki küçük yarım daire çentikler, çizgilerin kalınlığı, rakamların taban çizgisi hizası tek tek ayarlanmıştır. Hiçbir öğe şans eseri oradadır; ustalık, fark edilmeyen kararların toplamıdır.

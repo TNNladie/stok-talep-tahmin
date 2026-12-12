@@ -1,0 +1,6 @@
+metric,model,ref,diff,ci_low,ci_high,p_boot,origin_wins,n_origins
+WAPE,lgbm_ens,seasonal_ma_8,-0.288,-0.826,0.17,0.235,12,24
+WAPE_4w,lgbm_ens,seasonal_ma_8,-0.131,-0.887,0.5,0.731,10,24
+WAPE,lgbm_ens,lgbm,0.463,0.252,0.737,0.0,3,24
+WAPE,lgbm,seasonal_ma_8,-0.751,-1.394,-0.256,0.0,21,24
+WAPE_4w,lgbm,seasonal_ma_8,-0.685,-1.392,-0.135,0.006,18,24
