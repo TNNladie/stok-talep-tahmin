@@ -107,6 +107,23 @@ Temel tasarım kararları:
 
 ## Kurulum ve çalıştırma
 
+### En kolay yol: çift tıkla
+
+Terminal bilgisi gerekmez. Python 3.11+ kurulu olması yeterlidir.
+
+| Sistem | Ne yapmalı |
+|---|---|
+| Windows | `Baslat.bat` dosyasına çift tıklayın |
+| macOS | `Baslat.command` dosyasına çift tıklayın. İlk seferde Gatekeeper uyarı verirse sağ tık → **Aç** deyin (veya terminalde `chmod +x Baslat.command baslat.sh`) |
+| Linux | Terminalde `./baslat.sh` |
+
+- **İlk çalıştırma:** sanal ortam (`.venv`) kurulur ve paketler yüklenir (5-10 dk), ardından veri indirilip hazırlanır (~1 dk, internet gerekir). Sonra tarayıcı otomatik olarak `http://localhost:8501` adresinde açılır.
+- **Sonraki çalıştırmalar:** kurulum ve veri adımları atlanır, uygulama birkaç saniyede açılır. `requirements.txt` değişirse paketler yeniden kurulur.
+- **Durdurmak için:** açılan siyah (terminal) pencereyi kapatın (veya `Ctrl+C`).
+- **Test/CI anahtarı:** `BASLAT_NO_RUN=1` ortam değişkeni kurulum ve veri adımlarını yapar ama uygulamayı başlatmaz.
+
+Aşağıdaki adımlar elle kurulum içindir.
+
 ### Gereksinimler
 
 - Python 3.11 veya üzeri (CI 3.11 kullanır)
