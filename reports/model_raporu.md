@@ -13,6 +13,8 @@ Tüm sayılar `results/` altındaki CSV dosyalarından alınmıştır. Bağıms�
 - Stok simülasyonunda `lgbm_ens`, `ma_8` ile yaklaşık aynı dolum oranına yaklaşık %8-10 daha az ortalama stokla ulaşıyor. Kazanç mütevazı.
 - Haftalık hatanın büyük kısmı (yaklaşık %50 düzeyinde bir gürültü tabanı) toptan siparişlerden geliyor; bu yöntemle aşılamıyor.
 - Dürüst sonuç: yeni kurulum doğru ve yeniden üretilebilir bir değerlendirme çerçevesi sağlıyor; model çok güçlü temel yöntemlere karşı küçük, çoğunlukla 4 haftalık toplamda anlamlı bir üstünlük sunuyor.
+- Kantil politika (test): aynı nominal %95 hedefte kantil politikası toplam maliyeti yaklaşık %20 düşürüyor (23,452; `lgbm_ens` nokta+normal 29,466), ancak bu **ücretsiz bir kazanç değil**: esas olarak daha çok stok tutuyor (ortalama 479 ve 325 adet) ve hedefine gerçekten ulaşıyor (dolum oranı 0.945 ve 0.891; nokta+normal, modelin eksik tahmin yanlılığı yüzünden hedefin altında kalıyor). Aynı ortalama stokta iki politika eşit ya da nokta+normal biraz daha iyi; her politika kendi maliyet-optimal hizmet düzeyinde sabit tedarik süresinde fark ±%6 içinde, rastgele 1-2 hafta tedarikte kantil politikası yaklaşık %12 daha ucuz. Kantil politikasının değeri kalibrasyonda (söz verilen hizmet düzeyi gerçekten sağlanıyor) ve tedarik süresi belirsizliğine dayanıklılıkta; ayrıntı ve duyarlılık özeti için bkz. 11 ve [denetim_raporu_2.md](denetim_raporu_2.md).
+- Arayüz: "Depo Etiketi" Streamlit ekranı sipariş fişi, %80 ve %90 aralık bandı, Monte Carlo stok yelpazesi, sipariş listesi indirme ve CSV stok yükleme sunar (`make app`; bkz. 13).
 
 ## 2. Neden yeniden kuruldu
 
@@ -240,7 +242,140 @@ Yorum:
 
 Geçen yılın aynı haftalarında (2010-12-06 ... 12-27) bu 100 ürün 50,770 adet satmıştı; tahmin **%12.7 daha düşük**. Verinin son 4 haftası 97,461 adetti; düşüş Noel öncesi azalan toptan ve mağaza talebi ile yılbaşı kapanışını yansıtıyor (veride 2010-12-27 haftasında açık gün 0). Modelin genel eksik tahmin eğilimi (Bias 0.86) de bu farkın bir kısmını açıklayabilir.
 
-## 10. Sınırlamalar ve dürüst notlar
+## 10. Aralık tahmini (kantil)
+
+Güvenlik stoku (z · σ) artıkların normal olduğunu varsayar; analiz raporu bu varsayımın tutmadığını gösterir ([12. Analizler](#12-analizler)). Bu nedenle haftalık talep ve 2/4 haftalık toplam talep için q05 ... q95 kantilleri üretildi. İki yöntem doğrulama döneminde (29 origin) karşılaştırıldı; seçim yalnızca doğrulama pinball kaybı ve kapsama oranlarına göre yapıldı, test bir kez çalıştırıldı.
+
+- **`lgbm`**: her kantil için ayrı LightGBM kantil regresyonu (nokta modelle aynı öznitelik ve eğitim çerçevesi, hedef `y / s`).
+- **`residual`**: nokta tahmin (`lgbm_ens`) + kalibrasyon origin'lerindeki (2010-05-03 ... 2010-08-23) ölçekli hataların (`(y − tahmin) / ölçek`) ufuk bazlı kantilleri.
+
+**Doğrulama (29 origin; %80 ve %90 nominal kapsama)**
+
+| Yöntem | Düzey | Pinball | Kapsama %80 | Genişlik %80 (ort. / göreli) | Kapsama %90 | Genişlik %90 (ort. / göreli) | Seçildi |
+|---|---|---:|---:|---:|---:|---:|:---:|
+| LightGBM kantil regresyonu | Haftalık | 0.1641 | 73.0 | 257.7 / 1.32 | 84.4 | 360.0 / 1.85   |
+| LightGBM kantil regresyonu | 2 haftalık toplam | 0.1337 | 70.8 | 412.6 / 1.07 | 82.3 | 550.5 / 1.43   |
+| LightGBM kantil regresyonu | 4 haftalık toplam | 0.1201 | 65.1 | 643.7 / 0.83 | 77.4 | 915.6 / 1.17   |
+| Artık yöntemi (lgbm_ens + kalibrasyon) | Haftalık | 0.1640 | 83.5 | 315.0 / 1.62 | 91.8 | 454.0 / 2.33  Evet |
+| Artık yöntemi (lgbm_ens + kalibrasyon) | 2 haftalık toplam | 0.1303 | 82.8 | 509.8 / 1.33 | 91.3 | 728.7 / 1.90  Evet |
+| Artık yöntemi (lgbm_ens + kalibrasyon) | 4 haftalık toplam | 0.1123 | 82.4 | 921.9 / 1.18 | 90.4 | 1315.9 / 1.69  Evet |
+
+Çıkarımlar:
+- LightGBM kantil regresyonu **alt kapsıyor**: %80 aralık gerçeğin yalnızca %73'ünü (haftalık), %71'ini (2 haftalık toplam) ve %65'ini (4 haftalık toplam) içeriyor. Bu yöntem seçilmedi.
+- Artık yöntemi kapsamayı nominal değerlere yakın tutuyor (%80 aralık: %83.5 / %82.8 / %82.4; %90 aralık: %91.8 / %91.3 / %90.4).
+- Haftalık pinball iki yöntemde eşit (0.1640 ve 0.1641); 4 haftalık toplamda artık yöntemi daha düşük pinball veriyor (0.1123 ve 0.1201). Seçim bu nedenle artık yönteminden yana yapıldı.
+- Artık yönteminin aralıkları, LightGBM'e göre daha geniş; kapsama iyileşmesinin bedeli budur.
+
+**Test (17 origin; bir kez çalıştırıldı; yalnızca seçilen yöntem)**
+
+| Yöntem | Düzey | Pinball | Kapsama %80 | Genişlik %80 (ort. / göreli) | Kapsama %90 | Genişlik %90 (ort. / göreli) |
+|---|---|---:|---:|---:|---:|---:|
+| Artık yöntemi (lgbm_ens + kalibrasyon) | Haftalık | 0.1706 | 78.8 | 292.1 / 1.55 | 89.0 | 425.3 / 2.25 |
+| Artık yöntemi (lgbm_ens + kalibrasyon) | 2 haftalık toplam | 0.1365 | 79.0 | 474.1 / 1.28 | 88.6 | 701.5 / 1.89 |
+| Artık yöntemi (lgbm_ens + kalibrasyon) | 4 haftalık toplam | 0.1184 | 77.2 | 865.5 / 1.15 | 88.2 | 1240.4 / 1.64 |
+
+Test döneminde artık yönteminin kapsaması hafif biçimde düşük kaldı: %80 aralık haftalık düzeyde %78.8, 4 haftalık toplamda %77.2 kapsadı; %90 aralık ise %89.0 ve %88.2 oldu. Yani aralıklar nominal hedefin biraz altında kalıyor; 17 origin'lik test bu farkı kesin olarak ölçmek için küçük. Bu bilgi stok politikası değerlendirmesinde (bkz. 11) dikkate alınmalıdır.
+
+![Tahmin aralığı](figures/tahmin_araligi.png)
+
+## 11. Maliyet ve stok politikası
+
+**Maliyet parametreleri** (`configs/config.yaml`, `inventory` bölümü; fiyat = haftalık tablodaki birim fiyat):
+
+| Parametre | Değer | Anlamı |
+|---|---:|---|
+| `annual_holding_rate` | 0.25 | Elde tutma maliyeti: birim-hafta başına fiyat × 0.25 / 52 |
+| `stockout_penalty_rate` | 0.5 | Kaybedilen her birim için kayıp marj: 0.5 × fiyat |
+| `order_fixed_cost` | 0 | Sipariş başına sabit maliyet (kasıtlı olarak sıfır) |
+
+Tedarik süresi iki senaryoda ölçüldü: **sabit** 1 hafta ve **rastgele** (eşit olasılıkla 1 veya 2 hafta). Hizmet düzeyleri 0.90, 0.95 ve 0.99'dur. Karşılaştırılan politikalar: `lgbm_ens`, `mmed_8`, `ma_8`, `croston_sba` tahminleriyle normal varsayımlı güvenlik stoku (nokta tahmin) ve artık yöntemiyle kantil tabanlı politika. Maliyet ve dolum oranı, test dönemindeki 100 ürün üzerinden hesaplanmıştır (`results/stok_maliyet.csv`).
+
+**Sabit tedarik süresi (1 hafta)**
+
+| Politika | Hedef servis | Toplam maliyet | Dolum oranı | Ort. eldeki stok |
+|---|---:|---:|---:|---:|
+| Nokta tahmin: lgbm_ens | 0.90 | 35,514 | 0.902 | 260.0 |
+| Nokta tahmin: mmed_8 | 0.90 | 41,280 | 0.879 | 231.2 |
+| Nokta tahmin: ma_8 | 0.90 | 35,364 | 0.906 | 287.5 |
+| Nokta tahmin: croston_sba | 0.90 | 37,803 | 0.897 | 266.5 |
+| Kantil: residual | 0.90 | 30,673 | 0.919 | 311.3 |
+| Nokta tahmin: lgbm_ens | 0.95 | 29,466 | 0.928 | 324.7 |
+| Nokta tahmin: mmed_8 | 0.95 | 33,924 | 0.910 | 295.9 |
+| Nokta tahmin: ma_8 | 0.95 | 29,714 | 0.931 | 355.1 |
+| Nokta tahmin: croston_sba | 0.95 | 30,765 | 0.925 | 333.5 |
+| Kantil: residual | 0.95 | 23,452 | 0.956 | 479.3 |
+| Nokta tahmin: lgbm_ens | 0.99 | 23,044 | 0.959 | 452.5 |
+| Nokta tahmin: mmed_8 | 0.99 | 25,121 | 0.950 | 424.4 |
+| Nokta tahmin: ma_8 | 0.99 | 23,690 | 0.959 | 488.2 |
+| Nokta tahmin: croston_sba | 0.99 | 23,258 | 0.958 | 465.8 |
+| Kantil: residual | 0.99 | 21,188 | 0.981 | 809.9 |
+
+**Rastgele tedarik süresi (1 veya 2 hafta)**
+
+| Politika | Hedef servis | Toplam maliyet | Dolum oranı | Ort. eldeki stok |
+|---|---:|---:|---:|---:|
+| Nokta tahmin: lgbm_ens | 0.90 | 56,461 | 0.832 | 215.4 |
+| Nokta tahmin: mmed_8 | 0.90 | 62,700 | 0.809 | 190.2 |
+| Nokta tahmin: ma_8 | 0.90 | 55,872 | 0.840 | 242.1 |
+| Nokta tahmin: croston_sba | 0.90 | 59,713 | 0.826 | 225.3 |
+| Kantil: residual | 0.90 | 47,695 | 0.863 | 258.7 |
+| Nokta tahmin: lgbm_ens | 0.95 | 47,001 | 0.871 | 273.1 |
+| Nokta tahmin: mmed_8 | 0.95 | 51,550 | 0.852 | 247.6 |
+| Nokta tahmin: ma_8 | 0.95 | 46,392 | 0.877 | 302.7 |
+| Nokta tahmin: croston_sba | 0.95 | 49,091 | 0.866 | 285.4 |
+| Kantil: residual | 0.95 | 33,280 | 0.924 | 414.8 |
+| Nokta tahmin: lgbm_ens | 0.99 | 35,223 | 0.920 | 390.7 |
+| Nokta tahmin: mmed_8 | 0.99 | 37,383 | 0.911 | 365.3 |
+| Nokta tahmin: ma_8 | 0.99 | 34,547 | 0.925 | 425.3 |
+| Nokta tahmin: croston_sba | 0.99 | 35,625 | 0.918 | 407.0 |
+| Kantil: residual | 0.99 | 24,582 | 0.970 | 734.5 |
+
+**Bu tablo nasıl okunmalı (bağımsız denetim O1; [denetim_raporu_2.md](denetim_raporu_2.md)).** Tablodaki "kantil politikası %20 daha ucuz" sonucu (0.95, sabit tedarik: 23,452 ve 29,466) aynı **nominal** hizmet düzeyinde, ancak aynı stokta olmayan bir karşılaştırmadır:
+- **Fark esas olarak stoktan geliyor.** Aynı nominal %95 hedefte kantil politikası ortalama 479 adet, nokta+normal 325 adet stok tutuyor (ortalama order-up-to 818 ve 654).
+- **Kantil politikası hedefini tutturuyor, nokta+normal tutturamıyor.** Gerçekleşen döngü hizmet düzeyi nominal 0.90 / 0.95 / 0.99 için nokta+normalde 0.854 / 0.891 / 0.927, kantilde 0.896 / 0.945 / 0.983. Normal formül modelin eksik tahmin yanlılığını (Bias 0.76-0.95) düzeltmiyor.
+- **Eşit stokta fark yok ya da nokta+normal biraz iyi.** Sabit tedarikte kantil politikasının stok düzeyinde (nokta eğrisi enterpolasyonla okunarak) maliyet kantil / nokta: 311 adet 30,673 / 30,646; 479 adet 23,452 / 22,334; 592 adet 21,456 / 20,352. Rastgele 1-2 hafta tedarikte iki politika eşit stokta neredeyse aynı (0.95: 33,280 / 33,488).
+- **Kendi en iyi hizmet düzeylerinde.** Maliyet açısından en iyi düzey ≈ %99 (kritik oran 0.5 / (0.5 + 0.25 / 52) = 0.990). Her politika kendi en iyi düzeyinde çalıştırılınca sabit tedarikte kantil +%4 (21,016 ve 20,206; nokta politikasının optimumu ızgara sınırı 0.999'da), rastgele tedarikte −%12 (24,259 ve 27,624).
+- **Duyarlılık.** Maliyet farkı parametrelere çok bağlı (stoksuzluk cezası 0.10-1.00 × elde tutma oranı 0.10-0.40 ızgarası; Δ = kantil / nokta − 1). SL 0.95'te sabit tedarikte Δ −%33 ile +%18 arasında değişiyor ve düşük ceza / yüksek elde tutma oranında işaret tersine dönüyor. Her politikanın en iyi hizmet düzeyinde sabit tedarik farkı 12 kombinasyonun 10'unda ±%6 içinde; kantil politikasının açık maliyet üstünlüğü yalnızca yüksek ceza / düşük elde tutma oranında ve belirsiz tedarikte görülüyor.
+- **Sonuç.** Kantil politikasının değeri bedava bir maliyet düşüşü değil; (1) söz verilen hizmet düzeyinin gerçekten sağlanması (kalibrasyon) ve (2) tedarik süresi belirsizliğine dayanıklılıktır. "%20 daha ucuz" tek başına alıntılanmamalıdır.
+
+Yorum (nötr):
+- Sabit tedarik süresinde en düşük toplam maliyet her hizmet düzeyinde kantil politikasındadır (0.90: 30,673; 0.95: 23,452; 0.99: 21,188), fakat bu politika aynı zamanda daha yüksek dolum oranı ve daha fazla ortalama stok sağlar (0.95 düzeyinde 479 adet, `lgbm_ens` için 325); karşılaştırma aynı **nominal** hizmet düzeyindedir, aynı stokta ya da aynı dolum oranında değildir.
+- Nokta tahmin politikaları arasında fark küçüktür: 0.95 düzeyinde `lgbm_ens` 29,466, `ma_8` 29,714, `croston_sba` 30,765 ve `mmed_8` 33,924. 0.99 düzeyinde dört nokta politikası 23,044 ile 25,121 arasındadır.
+- Tedarik süresi belirsizleştiğinde tüm politikalarda dolum oranı düşer ve maliyet artar. Kantil politikası bu senaryoda da en düşük toplam maliyeti verir (0.95 düzeyinde 33,280; nokta politikalarda 46,392 ile 51,550 arası); burada fark yalnızca stoktan değil, tedarik belirsizliğinde nokta+normal formülün stoku yeterince artıramamasından da geliyor.
+- Toplam maliyet sıralaması, maliyet parametrelerine bağlıdır (özellikle stoksuz kalma cezası ve elde tutma oranı). Bu karşılaştırmanın maliyet parametrelerine duyarlılığı `reports/denetim_raporu_2.md` içinde incelenmektedir.
+- Sipariş sabit maliyeti sıfır olduğu için sipariş sıklığı maliyete yansımaz; bu, sık sipariş veren politikaları avantajlı kılabilir.
+
+![Maliyet karşılaştırması](figures/maliyet_karsilastirma.png)
+
+**Üretim tahmin dosyası (`make forecast`).** `results/forecast_next_4w.csv` artık haftalık q05 ... q95, 2 ve 3 haftalık toplam kantilleri ve iki tedarik süresi için hedef stok içerir: 1 hafta tedarik (koruma süresi 2 hf) `order_up_to_{90,95,99}`, 2 hafta tedarik (koruma süresi 3 hf, 3 haftalık toplam kantil) `order_up_to_{90,95,99}_l2`. %99 düzeyi için kalibrasyon havuzunda en az 500 ölçekli artık varsa deneysel q99 kullanılır, değilse normal kuyruk uzatması. Bu değişiklikler yalnızca tahmin CSV'sini ve arayüzü etkiler; yukarıdaki test sonuçları (`results/stok_maliyet.csv` vb.) eski normal kuyruk uzatmasıyla zaten çalıştırılmıştır ve değişmemiştir. 85123A için yeni değerler: 1 hafta tedarik S90 / S95 / S99 = 2,080 / 2,700 / 4,287 (eski S99: 3,861); 2 hafta tedarik 2,780 / 3,609 / 5,714.
+
+## 12. Analizler
+
+Ayrıntılar: [analiz_raporu.md](analiz_raporu.md) (sütun tanımları için [../docs/veri_sozlugu.md](../docs/veri_sozlugu.md)).
+
+- **Segmentler:** Model kazancı zor segmentlerde toplanıyor: erratic ürünlerde `lgbm_ens` haftalık WAPE 58.3 (`mmed_8` 59.7); düşük hacimli üçte birde WAPE_4w 46.5 (`mmed_8` 53.5). Düzenli (smooth) ürünlerde model üstünlük sağlamıyor (WAPE 42.1; `croston_sba` 40.6).
+- **Toptan payı:** Toptan siparişlerin payı arttıkça hata yükseliyor (`lgbm_ens` WAPE: düşük paylı 42.1, yüksek paylı 62.9); bu bir model seçiminden bağımsız gürültü tabanıdır.
+- **Artık dağılımı:** Çarpıklık 3.72, fazla basıklık 26.6; normallik reddediliyor. Bu nedenle güvenlik stoku için kantil yaklaşımı gerekçelendirildi (bkz. 10).
+- **Açıklanabilirlik (SHAP):** En büyük pay ürün kimliğinde (%19.1), ardından geçen yılın aynı dönem ortalaması (`ya_mean3`, %11.9) ve 4 haftalık medyan (`median_4`, %7.8) geliyor.
+
+## 13. Arayüz
+
+**Tasarım: "Depo Etiketi".** Hedef kullanıcı, Birleşik Krallık'ta hediyelik eşya satan küçük bir toptancının sahibi veya depo sorumlusudur. Ekranın tek işi, her pazartesi "bu hafta hangi üründen kaç adet sipariş etmeliyim?" sorusunu belirsizliğiyle birlikte cevaplamaktır. Görsel dil palet ve raf etiketlerinden gelir: sarı renk yalnızca "sipariş ver", kırmızı yalnızca "stoksuz kalma riski" anlamına gelir; belirsizlik mavi bir aralık olarak çizilir. Ayrıntılar: [tasarim/tasarim_felsefesi.md](tasarim/tasarim_felsefesi.md) ve [tasarim/tasarim_sistemi.md](tasarim/tasarim_sistemi.md).
+
+**Streamlit uygulaması** (`make app`):
+- **Sipariş fişi:** Seçilen ürün için bu haftaki sipariş adedi, eldeki stok ve hizmet düzeyi (90 / 95 / 99) girişine göre hesaplanan sonuçlar.
+- **Talep grafiği:** Son haftalık gerçekleşen talep, 4 haftalık tahmin, %80 (q10–q90) ve %90 (q05–q95) aralık bantları ve hedef stok çizgisi.
+- **Stok yelpazesi:** 4 haftalık Monte Carlo stok simülasyonunun p10–p90 bandı. Haftalık talep q05 ... q95 kuantillerinden (uçlarda normal kuyruk uzatmasıyla) ve haftalar arası Gauss kopula bağımlılığıyla (ardışık hafta artık korelasyonundan ρ ≈ 0.28, `results/mc_params.json`) örneklenir.
+- **Sipariş listesi:** Tüm ürünlerin sipariş önerisi CSV olarak indirilebilir.
+- **Veri yükleme:** Stok şablonu CSV olarak indirilir; kendi eldeki stok verisi `item_id, on_hand` sütunlarıyla yüklenebilir.
+
+**"Stoksuz kalma olasılığı" kutusu ne demek?** Girilen eldeki stok ve önerilen sipariş verildiğinde, siparişin gelmesinden sonra (1 hafta tedarikte 2.-4. hafta, 2 hafta tedarikte 3.-4. hafta) **en az bir haftada talebin eldeki stoku aşma olasılığı**; 2.000 simülasyon yolundan hesaplanır. Yeni sipariş verilmediği varsayılır, bu yüzden son haftalar için olasılık hizmet düzeyinden (%5 / %10 risk) yüksek görünebilir. Tek haftanın en riskli olasılığı ya da hizmet düzeyinin kendisi değildir. Tahmin ufku 4 hafta olduğu için pencere 4. haftada biter. Doğrulama: ρ ≈ 0.28 ile 2 haftalık toplam talebin `order_up_to_95` değerini aşma olasılığı simülasyonda 100 ürünün tamamında yaklaşık %4.0 (hedef %5; bağımsız haftalarda %2.8), `order_up_to_90` için %10.7 (hedef %10). Yani simülasyon kuyruğu hafif muhafazakâr (biraz az) üretiyor. 2 hafta tedarik için 3 haftalık toplamda %3.2. Kopula korelasyonu dosyada yoksa arayüz 0.30 varsayar ve bunu belirtir.
+
+![Arayüz tasarım maketi](tasarim/arayuz_tasarimi.png)
+
+![Arayüz ekran görüntüsü](tasarim/arayuz_ekran_ana.png)
+
+## 14. Sınırlamalar ve dürüst notlar
 
 - **Gürültü tabanı.** Toptan siparişler yüzünden haftalık WAPE'nin yaklaşık %50 düzeyinde bir tabanı var. Güçlü yöntemler bile bu tabanı pek aşamaz; ölçüt kazanımı bu yüzden küçük.
 - **O1.** Haftalık WAPE kazancı testte anlamlı değil; yalnızca `mmed_8`'e karşı WAPE_4w anlamlı. Test yalnızca 17 origin.
@@ -252,18 +387,20 @@ Geçen yılın aynı haftalarında (2010-12-06 ... 12-27) bu 100 ürün 50,770 a
 - **Kısmi iptaller.** Miktarı tutmayan iptaller satıştan düşülmüyor (yaklaşık 46 bin birim, geçerli satışların %0.4'ü). Eşleşen iptal yalnızca %34.8.
 - **Temel yöntem test sırası (K6).** `baselines_test.csv` model seçiminden önce üretildi; seçim kodu bunu kullanmıyor.
 - **Müşteri bilgisi.** Geçerli satırların %22.7'sinde müşteri numarası yok.
+- **Havuzlanmış artıklar (denetim O4).** Ölçekli artık kuantilleri tüm ürünler için ortak (yalnızca ufka göre ayrı). Sonuç: düzenli (düşük değişkenlik katsayılı) ürünler fazla kapsanıyor (q95 isabeti düşük CV çeyreğinde 0.979; 58 üründe %100), oynak ürünler biraz az kapsanıyor (en yüksek CV çeyreğinde 0.925; 6 üründe < %80). Ortalama isabet hedefte (0.945). Düzenli ürünler fazla, oynak ürünler az stoklanıyor; ürün ya da CV tercili bazında ayrı havuz denenmedi.
+- **Maliyet karşılaştırması.** Kantil politikasının "%20 daha ucuz" sonucu stok farkından geliyor, bkz. 11 ve [denetim_raporu_2.md](denetim_raporu_2.md).
 - Tek veri seti, tek ülke (UK), 100 ürün, tek test penceresi. Genelleme iddiası yok.
 
-## 11. Sonraki adımlar
+## 15. Sonraki adımlar
 
 1. **Dayanıklı `store_qty`:** toptan kalemleri dışlayan seri (ya da sipariş sayısı) ile mevsim oranını ve `ya_store_idx` özniteliklerini yeniden hesapla; yalnızca doğrulamada değerlendir.
-2. **Kantil tahminleri:** L1 yerine kantil modeller ile güvenlik stokunu normal varsayımı olmadan hesapla.
-3. **Ayrı toptan sipariş modeli:** normal talep ile toptan siparişi ayrı modelle; toptan kısım için sipariş olasılığı.
-4. **Daha fazla ürün:** 100'ün ötesine, farklı talep sınıflarını da kapsayacak şekilde genişlet.
-5. **Dış veri kontrolü:** M5 ya da Store Item Demand ile yöntemin genelleme testi.
-6. Doğrulama dönemini 2011-06-13'te bitirerek (embargo) K1'i gidermek, bir sonraki turda seçim yeniden başlayacağı için.
+2. **Ayrı toptan sipariş modeli:** normal talep ile toptan siparişi ayrı modelle; toptan kısım için sipariş olasılığı.
+3. **Daha fazla ürün:** 100'ün ötesine, farklı talep sınıflarını da kapsayacak şekilde genişlet.
+4. **Kaggle Store Item çapraz veri testi (Sprint 8):** yapılmadı; Kaggle API anahtarı gerektiriyor. Yöntemin başka bir veri setinde genelleme testi bu nedenle açık.
+5. Doğrulama dönemini 2011-06-13'te bitirerek (embargo) K1'i gidermek, bir sonraki turda seçim yeniden başlayacağı için.
+6. **Literatür taraması:** bölüm ekip tarafından yazılacak.
 
-## 12. Yeniden üretim
+## 16. Yeniden üretim
 
 ```bash
 make install       # bağımlılıklar
@@ -271,6 +408,8 @@ make data          # indir + temizle (data/processed/weekly.parquet, reports/ver
 make baselines     # temel yöntemler, doğrulama ve test
 make validate      # model deneyleri ve topluluk seçimi (yalnızca doğrulama)
 make test-stage    # test bir kez + şekiller
+make quantile      # kantil tahminleri (doğrulama + test) ve stok maliyet tablosu
+make analysis      # segment, artık normalliği ve SHAP analizi
 make run           # uçtan uca akış (src.pipeline)
 make forecast      # sonraki 4 hafta tahmini ve sipariş önerisi
 make test          # pytest

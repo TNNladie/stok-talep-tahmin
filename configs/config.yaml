@@ -29,3 +29,10 @@ inventory:
   lead_time_days: 7
   review_period_days: 7
   service_level: 0.95
+  # Maliyet parametreleri (fiyat = haftalık tablodaki birim fiyat)
+  annual_holding_rate: 0.25     # elde tutma maliyeti: birim-hafta başına fiyat x 0.25 / 52
+  stockout_penalty_rate: 0.5    # kaybedilen her birim için kayıp marj = 0.5 x fiyat
+  order_fixed_cost: 0           # sipariş başına sabit maliyet (kasıtlı olarak 0; simülasyon desteği var)
+  service_levels: [0.90, 0.95, 0.99]
+  lead_time_random_weeks: [1, 2]   # belirsiz tedarik süresi senaryosu: eşit olasılıkla 1 veya 2 hafta
+  random_seed: 42

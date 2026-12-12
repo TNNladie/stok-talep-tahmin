@@ -1,0 +1,6 @@
+{
+  "rho": 0.2814,
+  "n_pairs": 18900,
+  "last_data_week": "2011-11-28",
+  "yontem": "ardışık haftalar arası artık Spearman korelasyonundan Gauss kopula (2 sin(pi*rho_s/6))"
+}

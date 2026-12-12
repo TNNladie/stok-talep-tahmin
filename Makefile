@@ -1,4 +1,4 @@
-.PHONY: install data baselines validate test-stage run forecast app test lint demo all
+.PHONY: install data baselines quantile analysis validate test-stage run forecast app test lint demo all
 
 install:
 	pip install -r requirements.txt
@@ -12,6 +12,14 @@ baselines:
 
 validate:
 	python -m src.train_model --stage validation
+
+quantile:
+	python -m src.models.quantile --stage validation
+	python -m src.models.quantile --stage test
+	python -m src.inventory.simulate
+
+analysis:
+	python -m src.analysis
 
 test-stage:
 	python -m src.train_model --stage test
