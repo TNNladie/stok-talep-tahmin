@@ -5,6 +5,7 @@ Tasarım: reports/tasarim/tasarim_sistemi.md
 """
 
 import html
+import os
 import sys
 from pathlib import Path
 
@@ -14,6 +15,8 @@ import streamlit as st
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
+# Veri/sonuç/şekil klasörlerinin kökü: STOK_ROOT ortam değişkeni (yoksa depo kökü); testler geçici klasör verir
+DATA_ROOT = Path(os.environ.get("STOK_ROOT") or ROOT)
 import json  # noqa: E402
 
 from src.config import load_config  # noqa: E402
@@ -58,11 +61,11 @@ st.set_page_config(page_title="Depo Etiketi", page_icon="📦", layout="wide")
 def load_data() -> dict[str, pd.DataFrame | None]:
     """Gerekli dosyaları okur; eksik isteğe bağlı dosya için None döner."""
     out: dict[str, pd.DataFrame | None] = {}
-    out["weekly"] = pd.read_parquet(ROOT / FILES["weekly"]).assign(week=lambda d: pd.to_datetime(d["week"]))
-    out["items"] = pd.read_parquet(ROOT / FILES["items"])
-    out["forecast"] = pd.read_csv(ROOT / FILES["forecast"], dtype={"item_id": str})
+    out["weekly"] = pd.read_parquet(DATA_ROOT / FILES["weekly"]).assign(week=lambda d: pd.to_datetime(d["week"]))
+    out["items"] = pd.read_parquet(DATA_ROOT / FILES["items"])
+    out["forecast"] = pd.read_csv(DATA_ROOT / FILES["forecast"], dtype={"item_id": str})
     for k, p in OPTIONAL.items():
-        out[k] = pd.read_csv(ROOT / p) if (ROOT / p).exists() else None
+        out[k] = pd.read_csv(DATA_ROOT / p) if (DATA_ROOT / p).exists() else None
     return out
 
 
@@ -74,7 +77,7 @@ def load_inventory_cfg() -> dict:
 @st.cache_data
 def load_mc_rho() -> tuple[float, bool]:
     """(ardışık haftalar arası kopula korelasyonu, dosyadan mı okundu). Dosya yoksa 0.3 varsayılır."""
-    path = ROOT / "results" / "mc_params.json"
+    path = DATA_ROOT / "results" / "mc_params.json"
     if path.exists():
         return float(json.loads(path.read_text(encoding="utf-8"))["rho"]), True
     return MC_RHO_FALLBACK, False
@@ -390,8 +393,8 @@ def tab_model(data: dict, sl: int) -> None:
         )
     cols = st.columns(2)
     for i, (fname, cap) in enumerate(FIGS):
-        if (ROOT / "reports/figures" / fname).exists():
-            cols[i % 2].image(str(ROOT / "reports/figures" / fname), caption=cap, width="stretch")
+        if (DATA_ROOT / "reports/figures" / fname).exists():
+            cols[i % 2].image(str(DATA_ROOT / "reports/figures" / fname), caption=cap, width="stretch")
 
 
 def tab_upload(data: dict, upload_file, errors: list[str], upload: dict | None) -> None:
@@ -407,7 +410,7 @@ def tab_upload(data: dict, upload_file, errors: list[str], upload: dict | None) 
 
 def main() -> None:
     inject_css()
-    if any(not (ROOT / p).exists() for p in FILES.values()):
+    if any(not (DATA_ROOT / p).exists() for p in FILES.values()):
         show_empty_state()
     data = load_data()
     inv = load_inventory_cfg()
