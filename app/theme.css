@@ -14,7 +14,10 @@
 }
 [data-testid="stIconMaterial"], .material-icons, [class*="material-symbols"] { font-family: "Material Symbols Rounded" !important; }
 [data-testid="stHeader"] { background: transparent; }
-[data-testid="stToolbar"] { display: none; }
+/* Araç çubuğunun tamamı gizlenmez: Streamlit 1.4x+ kenar paneli açma düğmesini (stExpandSidebarButton)
+   bu çubuğun içine koyar. Yalnızca Deploy ve menü düğmeleri gizlenir. */
+[data-testid="stToolbarActions"], [data-testid="stAppDeployButton"], [data-testid="stMainMenu"] { display: none; }
+[data-testid="stExpandSidebarButton"], [data-testid="stSidebarCollapsedControl"] { display: flex !important; visibility: visible !important; }
 .block-container { padding-top: 2.2rem; max-width: 1280px; }
 [data-testid="stSidebar"] { border-right: 1px solid var(--cizgi); }
 [data-testid="stSidebar"] label p { font-size: 13px; font-weight: 700; }
