@@ -5,7 +5,7 @@ Geçmiş satış verilerinden ürün bazında **haftalık talep tahmini** (4 haf
 bir karar destek sistemidir. Bir üniversite bitirme projesi olarak (4 kişilik ekip) UCI Online Retail II verisi
 üzerinde (100 ürün, 104 hafta) geliştirilmiş ve "Depo Etiketi" adlı bir Streamlit arayüzüne bağlanmıştır.
 
-Durum: `yeniden-kurulum` dalında; CI her push ve PR'da `ruff check src app tests` ve `pytest` çalıştırır.
+Güncel sürüm `main` dalındadır; CI her push ve PR'da `ruff check src app tests` ve `pytest` çalıştırır.
 
 ## Ekran görüntüsü
 
@@ -20,6 +20,7 @@ Tasarım dili: [tasarim_sistemi.md](reports/tasarim/tasarim_sistemi.md), [tasari
 - **Tahmin aralıkları:** haftalık ve 2/3/4 haftalık toplam talep için q05-q95 kantilleri; %80 ve %90 aralık bandı.
 - **Sipariş önerisi:** %90, %95 ve %99 hizmet düzeyi ve 1 veya 2 hafta tedarik süresi için hedef stok, güvenlik stoku ve "bu hafta kaç adet sipariş et".
 - **Monte Carlo stoksuz kalma olasılığı:** siparişin gelmesinden sonra tahmin ufku içinde en az bir hafta stoksuz kalma olasılığı ve stok yelpazesi (p10-p90).
+- **Stok senaryoları:** seçili ürün için az stok ve fazla stok durumlarını yan yana karşılaştırır (sipariş miktarı, tükenme olasılığı, 4. hafta sonu stok).
 - **Sipariş listesi dışa aktarma:** tüm ürünler için tek tıkla CSV (`siparis_listesi.csv`).
 - **CSV ile stok yükleme:** `item_id,on_hand` sütunlu şablonla gerçek eldeki stoklar tek seferde yüklenir.
 - **Açıklanabilirlik ve denetim:** segment hataları, artık normalliği, SHAP özellik önemi, bağımsız denetim raporları.
@@ -28,7 +29,8 @@ Tasarım dili: [tasarim_sistemi.md](reports/tasarim/tasarim_sistemi.md), [tasari
 
 Tüm sayılar `results/` altındaki CSV dosyalarından alınmıştır; ayrıntı ve sınırlamalar
 [reports/model_raporu.md](reports/model_raporu.md) içindedir. Seçimlerin tamamı doğrulama döneminde yapılmış,
-test dönemi (17 origin, 100 ürün) bir kez çalıştırılmıştır.
+nihai model test döneminde (17 origin, 100 ürün) bir kez çalıştırılmıştır. Random Forest, XGBoost ve tek başına LightGBM
+sonradan, yalnızca karşılaştırma için aynı test döneminde değerlendirilmiştir; panelin modeli bu sonuca göre değiştirilmemiştir.
 
 ### Nokta tahmin (test, 17 origin)
 
@@ -48,6 +50,27 @@ Nedeni, toptan siparişlerin yarattığı yaklaşık %50 düzeyinde bir gürült
 pek aşamaz. Model, 4 haftalık toplamda `mmed_8`'e göre %9.8 daha iyidir (p = 0.0003, 16/17 origin'de kazanç), ancak
 testteki en iyi WAPE_4w temel yöntemi `croston_sba`'ya karşı fark anlamlı değildir (p = 0.35).
 
+### Makine öğrenmesi modellerinin karşılaştırması (test, 17 origin)
+
+Random Forest, XGBoost ve LightGBM aynı öznitelikler, aynı hedef ve aynı origin'lerle karşılaştırıldı. Ayarları önceden sabitti.
+
+| Model | MAE | RMSE | MAPE (%) | WAPE (%) | WAPE_4w (%) | Bias |
+|---|---:|---:|---:|---:|---:|---:|
+| lgbm (tek başına LightGBM) | 96.70 | 214.32 | 103.27 | 51.19 | 36.58 | 0.803 |
+| xgboost | 98.76 | 216.89 | 112.99 | 52.28 | 38.07 | 0.811 |
+| **lgbm_ens** (paneldeki model) | 99.86 | 215.05 | 112.08 | 52.86 | 37.74 | 0.862 |
+| mmed_8 (en iyi temel yöntem) | 100.84 | 226.85 | 94.36 | 53.38 | 41.83 | 0.730 |
+| random_forest | 104.75 | 210.41 | 159.17 | 55.46 | 38.01 | 0.978 |
+
+- **Panel neden `lgbm_ens` kullanıyor?** Model doğrulama dönemine göre seçildi ve orada `lgbm_ens` öndeydi (WAPE 49.83; `lgbm` 50.34,
+  `xgboost` 51.14, `random_forest` 54.34). `lgbm` testte biraz daha iyi çıktı, ancak test sonucuna bakarak model değiştirmek
+  test dönemini geçersiz kılardı.
+- **MAPE nasıl okunmalı?** Satışı sıfır olan haftalarda tanımsızdır, bu satırlar (testte %1.3) hesaba katılmaz. Az satan haftalardaki küçük
+  farkları büyüttüğü ve eksik tahmini ödüllendirdiği için yüksek çıkar; bu yüzden ek ölçüt olarak verilir, model seçiminde kullanılmaz.
+- "Model başarısı" sekmesindeki 13 model: 9 temel yöntem, `lgbm`, `xgboost`, `random_forest` ve `lgbm_ens`. `ses` ve `ma_13` için MAPE hesaplanmamıştır.
+
+Tüm değerler: `results/ml_karsilastirma_validation.csv` ve `results/ml_karsilastirma_test.csv`.
+
 ### Aralık tahmini (kantil, test)
 
 | Düzey | Nominal | Gerçekleşen kapsama | Göreli genişlik |
@@ -63,7 +86,7 @@ Sınırlama: artıklar ürünler arası havuzlandığı için düzenli ürünler
 
 Aynı nominal %95 hedefte kantil politikası, nokta+normal politikaya göre toplam maliyeti yaklaşık %20 düşürür
 (23,452 ve 29,466), ancak bu **bedava bir kazanç değildir**: esas olarak daha çok stok tutar (ortalama 479 ve 325 adet) ve
-hedefine gerçekten ulaşır (dolum oranı 0.945 ve 0.891; nokta+normal, modelin eksik tahmin yanlılığı yüzünden hedefin altında kalır).
+hedefine gerçekten ulaşır (döngü hizmet düzeyi 0.945 ve 0.891, dolum oranı 0.956 ve 0.928; nokta+normal, modelin eksik tahmin yanlılığı yüzünden hedefin altında kalır).
 Aynı stokta iki politika eşit ya da nokta+normal biraz iyidir; her politikanın kendi maliyet-optimal hizmet düzeyinde sabit
 tedarikte fark ±%6 içindedir, rastgele 1-2 hafta tedarikte kantil politikası yaklaşık %12 daha ucuzdur. Yani kantil politikasının
 değeri **kalibrasyonda** (söz verilen hizmet düzeyi gerçekten sağlanır) ve **tedarik süresi belirsizliğine dayanıklılıktadır**;
@@ -79,7 +102,7 @@ Kontrol seti: aynı yöntemin başka bir veri setinde (Kaggle Store Item) genell
 flowchart LR
   A[Ham veri<br/>UCI Online Retail II] --> B[Etiketleme ve temizleme]
   B --> C[Haftalık ürün x hafta tablosu]
-  C --> D[9 baseline + LightGBM topluluğu]
+  C --> D[9 baseline + LightGBM topluluğu<br/>karşılaştırma: Random Forest, XGBoost]
   D --> E[Kayan başlangıçlı doğrulama<br/>29 doğrulama + 17 test origin]
   E --> F[Kantil tahmin<br/>artık yöntemi]
   F --> G[Stok politikası ve simülasyon]
@@ -93,6 +116,7 @@ flowchart LR
    2009-12-07 ile 2011-11-28 arası 104 tam hafta (10,400 satır).
 3. **Modeller** (`src/models/`): 9 temel yöntem (naive, mevsimsel naive, MA, medyan, SES, Croston-SBA, mevsimsel MA) ve doğrudan çok
    ufuklu global LightGBM; nihai `lgbm_ens` = 0.6 LightGBM (5 tohum) + 0.2 `mmed_8` + 0.2 `seasonal_ma_8`.
+   Random Forest ve XGBoost yalnızca karşılaştırma içindir (`src/ml_karsilastirma.py`).
 4. **Kayan başlangıçlı (rolling-origin) doğrulama** (`src/evaluation/`): haftalık adım, 4 hafta ufuk; her origin'de yalnızca o güne kadarki veri kullanılır.
 5. **Kantil tahmin** (`src/models/quantile.py`): ölçekli artıklardan q05-q95; yöntem seçimi doğrulamada yapılır.
 6. **Stok politikası ve simülasyon** (`src/inventory/`): güvenlik stoku, yeniden sipariş noktası, hedef stok; Monte Carlo stok simülasyonu ve maliyet karşılaştırması.
@@ -102,8 +126,8 @@ Temel tasarım kararları:
 
 - **Haftalık hedef:** günlük hedefte kapalı günler ve Noel için özel ayar gerekiyordu; haftalık hedef (pzt-paz) bunu ortadan kaldırır.
 - **Ürün seçimi sipariş sıklığına göre:** toplam adede göre seçim toptan sipariş ürünlerini öne çıkarıyordu.
-- **Doğrulama ve test disiplini:** model ve topluluk seçimi yalnızca doğrulama origin'lerinde; test `FINAL_CONFIG` yazıldıktan sonra bir kez çalıştırılır.
-- **Dürüst karşılaştırma:** kazanç en iyi temel yönteme göre raporlanır, MAPE yerine WAPE, MASE, Bias ve WAPE_4w kullanılır.
+- **Doğrulama ve test disiplini:** model ve topluluk seçimi yalnızca doğrulama origin'lerinde; nihai model testi `FINAL_CONFIG` yazıldıktan sonra bir kez çalıştırılır. Sonradan eklenen modellerin test sonucu seçimi değiştirmez.
+- **Dürüst karşılaştırma:** kazanç en iyi temel yönteme göre raporlanır, ana ölçütler WAPE, MASE, Bias ve WAPE_4w'dir. MAE, RMSE ve MAPE karşılaştırma için ayrıca verilir.
 
 ## Kurulum ve çalıştırma
 
@@ -136,7 +160,6 @@ Aşağıdaki adımlar elle kurulum içindir.
 ```bash
 git clone https://github.com/<kullanici>/stok-talep-tahmin.git
 cd stok-talep-tahmin
-git checkout yeniden-kurulum
 ```
 
 ### 2. Sanal ortam ve bağımlılıklar
@@ -182,6 +205,13 @@ make forecast     # python -m src.pipeline --forecast
 
 `make run` veri adımlarını (dosyalar varsa atlanır), baseline'ları, nihai model testini, kantil aşamalarını ve stok simülasyonunu çalıştırır.
 `make forecast`, modeli tüm haftalarla eğitip sonraki 4 hafta için `results/forecast_next_4w.csv` dosyasını yazar; arayüz bu dosyayı okur.
+
+Makine öğrenmesi karşılaştırmasının ayrı bir make hedefi yoktur ve `make run` içinde çalışmaz:
+
+```bash
+python -m src.ml_karsilastirma          # gerçek veri; önce make data
+python -m src.ml_karsilastirma --demo   # internetsiz, sentetik veri; sonuç dosyası yazmaz
+```
 
 ### Make hedefleri
 
@@ -229,7 +259,8 @@ Tarayıcıda <http://localhost:8501> adresini açın.
 4. Sipariş fişi "bu hafta kaç adet sipariş et" sonucunu, sağdaki kartlar hedef stok, güvenlik stoku ve stoksuz kalma olasılığını gösterir; grafikler 4 haftalık tahmini ve stok seyrini aralık bantlarıyla gösterir.
 5. **Sipariş listesi** sekmesinde tüm ürünlerin tablosu vardır; **Sipariş listesini indir** ile CSV alınır.
 6. **Veri yükle** sekmesinde **Stok şablonunu indir** ile şablonu alın (`item_id,on_hand`), eldeki stokları doldurup **CSV yükle** ile yükleyin; liste ve yan panel buna göre güncellenir. Listede olmayan ürünler için 0 varsayılır. `1240`, `1.240` ve `"1,240"` kabul edilir; virgüllü ondalık reddedilir.
-7. **Model başarısı** sekmesi test sonuçlarını gösterir.
+7. **Model başarısı** sekmesi 13 modelin test sonuçlarını grafik ve tabloyla (MAE, RMSE, MAPE, WAPE, WAPE_4w, Bias, MASE) gösterir.
+8. **Senaryolar** sekmesinde seçili ürün için az ve fazla stok miktarlarını değiştirip sonuçları karşılaştırın.
 
 ### Kaggle Store Item kontrol seti
 
@@ -259,6 +290,7 @@ xlsx'ten parquet'e ilk dönüşüm (`make data`) birkaç dakika sürebilir; `mak
 | `results/baselines_{validation,test}.csv` | `baselines` |
 | `results/model_experiments.csv`, `model_comparison_validation.csv` | `validate` |
 | `results/model_comparison_test.csv`, `by_h_test.csv`, `feature_importance_test.csv`, `reports/figures/*.png` | `test-stage`, `run` |
+| `results/ml_karsilastirma_{validation,test}.csv` | `python -m src.ml_karsilastirma` |
 | `results/quantile_{validation,test}.csv`, `stok_maliyet.csv`, `stok_simulasyonu.csv`, `mc_params.json` | `quantile`, `run` |
 | `results/segment_metrics.csv`, `residual_normality.csv`, `shap_importance.csv` | `analysis` |
 | `results/forecast_next_4w.csv` | `forecast` |
@@ -292,7 +324,7 @@ src/
     gbm.py                    LightGBM, FINAL_CONFIG, topluluk
     quantile.py               Kantil tahminler (artık yöntemi)
   evaluation/
-    metrics.py                WAPE, MASE, Bias, WAPE_4w
+    metrics.py                MAE, RMSE, MAPE, WAPE, MASE, Bias, WAPE_4w
     backtest.py               Rolling-origin değerlendirme
   inventory/
     policy.py                 Güvenlik stoku, yeniden sipariş noktası, hedef stok
@@ -301,9 +333,10 @@ src/
   evaluate_baselines.py       Baseline değerlendirmesi
   evaluate_store_item.py      Kontrol seti değerlendirmesi
   train_model.py              Model deneyleri, doğrulama, test
+  ml_karsilastirma.py         Random Forest, XGBoost, LightGBM karşılaştırması (MAPE dahil)
   analysis.py                 Segment, artık normalliği, SHAP
   make_figures.py             Rapor şekilleri
-tests/                        pytest (analiz, uygulama, veri, değerlendirme, stok, model, akış, kantil, store_item)
+tests/                        pytest (analiz, uygulama, veri, değerlendirme, stok, model, ML karşılaştırması, akış, kantil, store_item)
 results/                      CSV çıktılar (parquet tahminler git dışı)
 reports/
   model_raporu.md             Ana rapor
@@ -344,7 +377,7 @@ Ekip üyelerinin isimleri depoda tutulmaz; roller:
 
 - Her iş bir Issue, ardından `feat/<ad>` dalı, Pull Request, 1 onay ve `main` akışıyla ilerler.
 - CI her PR'da `ruff check src app tests` ve `pytest` çalıştırır; ikisi de geçmeden birleştirilmez.
-- Model seçimi yalnızca doğrulama döneminde yapılır; test bir kez çalıştırılır.
+- Model seçimi yalnızca doğrulama döneminde yapılır; test sonucuna bakılarak model değiştirilmez.
 
 ## Veri kaynakları ve lisans notları
 

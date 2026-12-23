@@ -29,6 +29,13 @@ def wape(y, p) -> float:
     return float(100 * np.abs(y - p).sum() / s) if len(y) and s > 0 else float("nan")
 
 
+def mape(y, p) -> float:
+    """Ortalama mutlak yüzde hata (%). Satışı 0 olan satırlarda tanımsızdır; yalnızca y > 0 satırları kullanılır."""
+    y, p = _pair(y, p)
+    m = y > 0
+    return float(100 * np.mean(np.abs(y[m] - p[m]) / y[m])) if m.any() else float("nan")
+
+
 def bias(y, p) -> float:
     """Σtahmin / Σgerçek (1 = yansız, >1 aşırı tahmin)."""
     y, p = _pair(y, p)

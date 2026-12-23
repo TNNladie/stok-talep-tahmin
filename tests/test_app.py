@@ -112,6 +112,23 @@ def test_large_on_hand_means_no_order(app_root):
     assert "Sipariş gerekmiyor" in text and "BU HAFTA SİPARİŞ ET" not in text
 
 
+def test_model_tab_shows_ml_models_and_mape(app_root):
+    pd.DataFrame({"model": ["xgboost", "random_forest", "lgbm_ens"], "MAE": [0.9, 1.2, 1.0], "RMSE": [2.0, 2.1, 2.0],
+                  "WAPE": [49.0, 55.0, 50.0], "Bias": [0.8, 1.0, 0.9], "MASE": [0.8, 0.9, 0.9], "WAPE_4w": [36.0, 38.0, 37.0],
+                  "MAPE": [113.0, 159.0, 112.0]}).to_csv(app_root / "results/ml_karsilastirma_test.csv", index=False)
+    at = AppTest.from_file(APP, default_timeout=60).run()
+    assert not at.exception
+    t = next(d.value for d in at.dataframe if "Tür" in d.value.columns)
+    assert t["Model"].tolist()[0] == "XGBoost" and "Random Forest" in t["Model"].tolist()
+    assert len(t) == 4 and "MAPE (%)" in t.columns  # mmed_8 eski tablodan gelir, lgbm_ens yinelenmez
+
+
+def test_scenarios_follow_order_rule(app_root):
+    at = AppTest.from_file(APP, default_timeout=60).run()
+    t = next(d.value for d in at.dataframe if "Senaryo" in d.value.columns)
+    assert t["Sipariş"].tolist()[0] == "0" and t["Sipariş"].tolist()[1] != "0" and t["Sipariş"].tolist()[2] == "0"
+
+
 def test_two_week_lead_runs(app_root):
     at = AppTest.from_file(APP, default_timeout=60).run()
     at.sidebar.selectbox[1].set_value(2).run()
