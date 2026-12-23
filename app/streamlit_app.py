@@ -41,9 +41,26 @@ FILES = {
 }
 OPTIONAL = {
     "compare": "results/model_comparison_test.csv",
+    "ml": "results/ml_karsilastirma_test.csv",
     "cost": "results/stok_maliyet.csv",
     "quantile": "results/quantile_test.csv",
 }
+MODEL_NAMES = {
+    "lgbm": "LightGBM",
+    "xgboost": "XGBoost",
+    "random_forest": "Random Forest",
+    "lgbm_ens": "LightGBM topluluğu (panelde)",
+    "naive": "Persistence (geçen hafta)",
+    "seasonal_naive_52": "Geçen yılın aynı haftası",
+    "ma_4": "4 haftalık ortalama",
+    "ma_8": "8 haftalık ortalama",
+    "ma_13": "13 haftalık ortalama",
+    "mmed_8": "8 haftalık medyan",
+    "ses": "Üssel düzeltme",
+    "croston_sba": "Croston-SBA",
+    "seasonal_ma_8": "Mevsimsel ortalama",
+}
+ML_MODELS = {"lgbm", "xgboost", "random_forest", "lgbm_ens"}
 FIGS = [
     ("model_karsilastirma.png", "Modellerin test dönemi hataları: düşük çubuk daha iyi."),
     ("tahmin_araligi.png", "Tahmin aralıklarının gerçeği ne kadar yakaladığı."),
@@ -323,18 +340,107 @@ def tab_orders(data: dict, on_hand_map: dict, sl: int, lead: int, uploaded: bool
     st.download_button("Sipariş listesini indir", to_csv_bytes(table), "siparis_listesi.csv", "text/csv")
 
 
+def merge_models(comp: pd.DataFrame | None, ml: pd.DataFrame | None) -> pd.DataFrame | None:
+    """Kayıtlı test tablosu ile makine öğrenmesi karşılaştırmasını birleştirir (aynı model iki tabloda varsa ikincisi)."""
+    if ml is None:
+        return comp
+    if comp is not None:
+        ml = pd.concat([ml, comp[~comp["model"].isin(ml["model"])]], ignore_index=True)
+    return ml.sort_values("MAE").reset_index(drop=True)
+
+
+def model_chart(comp: pd.DataFrame) -> go.Figure:
+    """Modellerin test MAE değerleri; makine öğrenmesi mavi, basit yöntemler gri."""
+    d = comp.sort_values("MAE", ascending=False)
+    fig = go.Figure()
+    for is_ml, name, color in ((True, "Makine öğrenmesi", BLUE), (False, "Basit yöntem", "#9AA5B1")):
+        g = d[d["model"].isin(ML_MODELS) == is_ml]
+        fig.add_bar(
+            y=g["model"].map(MODEL_NAMES).fillna(g["model"]), x=g["MAE"], orientation="h", name=name, marker_color=color,
+            text=[f"{v:.1f}".replace(".", ",") for v in g["MAE"]], textposition="outside", cliponaxis=False,
+            hovertemplate="%{y}: MAE %{text}<extra></extra>",
+        )
+    fig.update_layout(
+        height=90 + 30 * len(d), margin=dict(l=10, r=50, t=40, b=10), paper_bgcolor=PAPER, plot_bgcolor=PAPER,
+        font=dict(color=INK, size=13), legend=dict(orientation="h", y=1.02, yanchor="bottom", x=0), bargap=0.3,
+        xaxis=dict(visible=False, range=[0, float(d["MAE"].max()) * 1.1]),
+        yaxis=dict(categoryorder="array", categoryarray=list(d["model"].map(MODEL_NAMES).fillna(d["model"])), automargin=True),
+    )
+    return fig
+
+
+def _round1(v: float) -> int:
+    """Tek anlamlı basamağa yuvarlar (senaryo varsayılanları için): 272 -> 300."""
+    return int(float(f"{max(v, 1.0):.0e}"))
+
+
+def tab_scenarios(f: pd.Series, item: str, target: float, sl: int, lead: int) -> None:
+    """Seçili ürün için stok tükenmesi ve stok fazlası senaryolarını yan yana hesaplar."""
+    st.markdown(f"##### {item} · {html.escape(str(f['description']))}")
+    st.caption(
+        f"%{sl} hizmet düzeyi, {lead} hafta tedarik, hedef stok {tr_int(target)} adet. "
+        "Stokları değiştirerek kendi senaryonuzu deneyebilirsiniz."
+    )
+    a, b = st.columns(2)
+    low = a.number_input("Az stok (adet)", min_value=0, value=_round1(0.5 * float(f["forecast_w1"])), key=f"sc_low_{item}")
+    high = b.number_input("Fazla stok (adet)", min_value=0, value=_round1(2.2 * target), key=f"sc_high_{item}_{sl}_{lead}")
+    total4 = sum(float(f[f"forecast_w{h}"]) for h in range(1, 5))
+    rows = []
+    for name, stock, goal in (
+        ("Az stok, sipariş verilmiyor", low, 0.0),
+        ("Az stok, öneriye uyuluyor", low, target),
+        ("Fazla stok, öneriye uyuluyor", high, target),
+    ):
+        sim = simulate_item(item, float(stock), goal, lead)
+        end = float(sim["stock_p50"].iloc[-1])
+        rows.append({
+            "Senaryo": name,
+            "Eldeki stok": tr_int(stock),
+            "Sipariş": tr_int(max(0.0, goal - stock)),
+            f"{lead}. haftada tükenme": tr_pct(float(sim["p_stockout"].iloc[lead - 1])),
+            f"{lead + 1}.–4. haftada tükenme": tr_pct(float(sim["p_stockout_any"].iloc[0])),
+            "4. hafta sonu stok (medyan)": tr_int(end),
+        })
+    st.dataframe(pd.DataFrame(rows), hide_index=True, width="stretch")
+    st.caption(
+        f"Ürünün 4 haftalık toplam tahmini {tr_int(total4)} adet. Sipariş {lead + 1}. haftanın başında geldiği için "
+        "ondan önceki risk siparişle değişmez."
+    )
+
+
 def tab_model(data: dict, sl: int) -> None:
     comp, cost, quant = data["compare"], data["cost"], data["quantile"]
     st.markdown("##### Test dönemi: modellerin hatası")
-    st.caption("Düşük değer daha iyidir. WAPE: toplam satışa oranla yüzde hata; MASE: 1'in altı, basit yöntemden iyi demektir.")
+    comp = merge_models(comp, data["ml"])
     if comp is not None:
-        c = comp.rename(columns={"model": "Model", "WAPE_4w": "WAPE (4 hf toplam)"})
+        st.caption(
+            "Düşük hata daha iyidir. MAE ve RMSE adet, MAPE ve WAPE yüzdedir. "
+            "MASE: 1'in altı, geçen haftayı tekrarlamaktan iyi demektir. "
+            "Bias: 1'in altı eksik tahmin demektir. MAPE, satışı sıfır olan haftaları içermez."
+        )
+        st.plotly_chart(model_chart(comp), width="stretch", config={"displayModeBar": False})
+        cols = [c for c in ("MAE", "RMSE", "MAPE", "WAPE", "WAPE_4w", "Bias", "MASE") if c in comp.columns]
+        t = comp[cols].rename(columns={"MAPE": "MAPE (%)", "WAPE": "WAPE (%)", "WAPE_4w": "WAPE, 4 hf toplam (%)"})
+        t.insert(0, "Tür", ["Makine öğrenmesi" if m in ML_MODELS else "Basit yöntem" for m in comp["model"]])
+        t.insert(0, "Model", comp["model"].map(MODEL_NAMES).fillna(comp["model"]))
+        fmt = {k: "%.2f" if k in ("Bias", "MASE") else "%.1f" for k in t.columns[2:]}
         st.dataframe(
-            c,
+            t,
             hide_index=True,
             width="stretch",
-            column_config={k: st.column_config.NumberColumn(format="%.2f") for k in c.columns[1:]},
+            height=36 * (len(t) + 1),
+            column_config={
+                "Model": st.column_config.TextColumn(width="medium"),
+                **{k: st.column_config.NumberColumn(format=v) for k, v in fmt.items()},
+            },
         )
+        if data["ml"] is None:
+            st.info("Random Forest, XGBoost ve MAPE için terminalde `python -m src.ml_karsilastirma` çalıştırın.")
+        else:
+            st.caption(
+                "Paneldeki model doğrulama dönemine göre seçildi; test sonucuna bakılarak değiştirilmedi. "
+                "MAPE sütununda None: bu yöntem için hesaplanmadı."
+            )
     st.markdown("##### Tahmin aralıkları gerçeği yakalıyor mu?")
     st.caption("Hedef: %80 aralık gerçeğin %80'ini, %90 aralık %90'ını içermeli.")
     if quant is not None:
@@ -392,7 +498,8 @@ def tab_model(data: dict, sl: int) -> None:
             },
         )
     cols = st.columns(2)
-    for i, (fname, cap) in enumerate(FIGS):
+    figs = [x for x in FIGS if data["ml"] is None or x[0] != "model_karsilastirma.png"]  # eski grafikte yeni modeller yok
+    for i, (fname, cap) in enumerate(figs):
         if (DATA_ROOT / "reports/figures" / fname).exists():
             cols[i % 2].image(str(DATA_ROOT / "reports/figures" / fname), caption=cap, width="stretch")
 
@@ -464,11 +571,13 @@ def main() -> None:
     if lead == 1 and not has_quantile_targets(f, sl, lead):
         st.caption("Kuantil tabanlı hedef sütunları tahmin dosyasında yok; hedef stok normal yaklaşımla hesaplandı.")
 
-    t1, t2, t3 = st.tabs(["Sipariş listesi", "Model başarısı", "Veri yükle"])
+    t1, t2, t4, t3 = st.tabs(["Sipariş listesi", "Model başarısı", "Senaryolar", "Veri yükle"])
     with t1:
         tab_orders(data, upload or {}, sl, lead, upload is not None)
     with t2:
         tab_model(data, sl)
+    with t4:
+        tab_scenarios(f, item, target, sl, lead)
     with t3:
         tab_upload(data, upload_file, errors, upload)
 
